@@ -106,7 +106,9 @@ export function createLessonService({
       const date = data.date ?? lesson.date;
       const time = data.time ?? lesson.time;
       const rescheduled = date !== lesson.date || time !== lesson.time;
-      if (rescheduled) {
+      const isReactivating = lesson.status !== 'AGENDADA' && data.status === 'AGENDADA';
+
+      if (rescheduled || isReactivating) {
         if (isPast(date, time)) throw unprocessable('Não é possível reagendar para o passado');
         await ensureNoConflict({
           teacherId: lesson.teacherId, studentId: lesson.studentId, date, time, excludeId: id,
