@@ -24,6 +24,7 @@ import { createLessonController } from './controllers/lessonController.js';
  * Monta a aplicação Express.
  * Os repositórios são injetados: em produção vêm do Prisma; nos testes, da memória.
  */
+// Centraliza a configuração da aplicação Express e a injeção de dependências.
 export function createApp({ repositories, config, now }) {
   const { userRepository, instrumentRepository, lessonRepository } = repositories;
 
