@@ -56,12 +56,21 @@ describe('agendamento de aulas', () => {
     expect(res.status).toBe(409);
   });
 
-  it('libera o horário depois de cancelar', async () => {
-    const first = await book(ctx.tokens.student);
-    await request(ctx.app).patch(`/api/lessons/${first.body.id}`)
-      .set(auth(ctx.tokens.student)).send({ status: 'CANCELADA' });
-    expect((await book(ctx.tokens.student2)).status).toBe(201);
-  });
+it('libera o horário depois de cancelar', async () => {
+  const first = await book(ctx.tokens.student);
+  expect(first.status).toBe(201);
+
+  const cancellation = await request(ctx.app)
+    .patch(`/api/lessons/${first.body.id}`)
+    .set(auth(ctx.tokens.student))
+    .send({ status: 'CANCELADA' });
+
+  expect(cancellation.status).toBe(200);
+  expect(cancellation.body.status).toBe('CANCELADA');
+
+  const second = await book(ctx.tokens.student2);
+  expect(second.status).toBe(201);
+});
 
   it('professor agenda informando studentId; ADMIN informa ambos', async () => {
     const asTeacher = await request(ctx.app).post('/api/lessons').set(auth(ctx.tokens.teacher))
