@@ -19,28 +19,32 @@ import { createAuthController } from './controllers/authController.js';
 import { createUserController } from './controllers/userController.js';
 import { createInstrumentController } from './controllers/instrumentController.js';
 import { createLessonController } from './controllers/lessonController.js';
+import {  createConsentService} from './services/consentService.js';import {  createConsentController } from './controllers/consentController.js';
 
 /**
  * Monta a aplicação Express.
  * Os repositórios são injetados: em produção vêm do Prisma; nos testes, da memória.
  */
 export function createApp({ repositories, config, now }) {
-  const { userRepository, instrumentRepository, lessonRepository } = repositories;
+  const { userRepository, instrumentRepository, lessonRepository, consentRepository } = repositories;
 
   const authService = createAuthService({
     userRepository, jwtSecret: config.jwtSecret, jwtExpiresIn: config.jwtExpiresIn,
   });
   const userService = createUserService({ userRepository, uploadDir: config.uploadDir });
   const instrumentService = createInstrumentService({ instrumentRepository });
+  const consentService = createConsentService({  consentRepository});
   const lessonService = createLessonService({
     lessonRepository, userRepository, instrumentRepository, now,
   });
+  
 
   const controllers = {
     auth: createAuthController({ authService }),
     users: createUserController({ userService }),
     instruments: createInstrumentController({ instrumentService }),
     lessons: createLessonController({ lessonService }),
+    consents: createConsentController({ consentService }),
   };
 
   const app = express();

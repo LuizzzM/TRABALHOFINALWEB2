@@ -4,7 +4,7 @@ import { createApp } from './app.js';
 import { createUserRepository } from './repositories/userRepository.js';
 import { createInstrumentRepository } from './repositories/instrumentRepository.js';
 import { createLessonRepository } from './repositories/lessonRepository.js';
-
+import { createConsentRepository } from './repositories/consentRepository.js';
 const prisma = new PrismaClient();
 
 const app = createApp({
@@ -13,6 +13,7 @@ const app = createApp({
     userRepository: createUserRepository(prisma),
     instrumentRepository: createInstrumentRepository(prisma),
     lessonRepository: createLessonRepository(prisma),
+    consentRepository: createConsentRepository(prisma)
   },
 });
 

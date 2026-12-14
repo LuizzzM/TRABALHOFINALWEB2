@@ -85,3 +85,13 @@ export const lessonListQuery = z.object({
 });
 
 export const availabilityQuery = z.object({ teacherId: id, date });
+export const visitorParams = z.object({
+  visitorId: z.string().uuid()
+});
+
+export const consentBody = z.object({
+  status: z.enum([
+    'ACEITO',
+    'RECUSADO'
+  ]).nullable()
+});

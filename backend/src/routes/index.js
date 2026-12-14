@@ -4,7 +4,7 @@ import { validate } from '../middlewares/validate.js';
 import * as s from '../validators/schemas.js';
 
 export function createRoutes({ controllers, authenticate, avatarUpload }) {
-  const { auth, users, instruments, lessons } = controllers;
+  const { auth, users, instruments, lessons, consents } = controllers;
   const router = Router();
 
   // ----- Autenticação -----
@@ -42,6 +42,8 @@ export function createRoutes({ controllers, authenticate, avatarUpload }) {
   router.get('/lessons/:id', authenticate, validate({ params: s.idParams }), lessons.get);
   router.patch('/lessons/:id', authenticate, validate({ params: s.idParams, body: s.lessonUpdateBody }), lessons.update);
   router.delete('/lessons/:id', authenticate, authorize('ADMIN'), validate({ params: s.idParams }), lessons.remove);
+  router.get(  '/consents/:visitorId',  validate({    params: s.visitorParams  }), consents.get);
+  router.put(  '/consents/:visitorId',  validate({    params: s.visitorParams,    body: s.consentBody  }),  consents.save);
 
   return router;
 }

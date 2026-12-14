@@ -1,0 +1,51 @@
+.privacy-dialog {
+  max-width: 420px;
+  width: calc(100% - 2rem);
+  border: 0;
+  border-radius: 14px;
+  padding: 1.5rem;
+  font-family: system-ui, sans-serif;
+  color: #1f1a17;
+  box-shadow: 0 20px 50px rgb(0 0 0 / .25);
+}
+
+.privacy-dialog::backdrop {
+  background: rgb(20 12 8 / .55);
+}
+
+.privacy-dialog h2 {
+  margin: 0 0 .5rem;
+  font-size: 1.25rem;
+}
+
+.privacy-dialog p {
+  margin: 0 0 1.25rem;
+  line-height: 1.5;
+  color: #4a403a;
+}
+
+.privacy-actions {
+  display: flex;
+  gap: .75rem;
+  justify-content: flex-end;
+}
+
+.privacy-btn {
+  padding: .6rem 1.2rem;
+  border-radius: 8px;
+  border: 2px solid #b4532a;
+  background: #b4532a;
+  color: #fff;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.privacy-btn--ghost {
+  background: transparent;
+  color: #b4532a;
+}
+
+.privacy-btn:focus-visible {
+  outline: 3px solid #f0b48a;
+  outline-offset: 2px;
+}
