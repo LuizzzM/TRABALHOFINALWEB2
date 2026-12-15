@@ -1,0 +1,104 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 780" font-family="Segoe UI,Arial,sans-serif">
+<rect width="100%" height="100%" fill="#fff"/>
+<text x="590" y="28" text-anchor="middle" font-size="19" font-weight="700" fill="#222">Tom Music — Modelo conceitual</text>
+<defs><style>.e{fill:#eaf2fb;stroke:#2c5d93;stroke-width:2}.t{font-size:16px;font-weight:700;fill:#12365c}.s{font-size:12px;fill:#444}.l{stroke:#555;stroke-width:1.6;fill:none}.r{font-size:12px;fill:#111}.c{font-size:13px;font-weight:700;fill:#b03a2e}</style></defs>
+<polyline class="l" points="470,90 290,90"/>
+<polyline class="l" points="710,90 910,90"/>
+<polyline class="l" points="550,160 550,340"/>
+<polyline class="l" points="630,160 630,340"/>
+<polyline class="l" points="200,340 470,140"/>
+<polyline class="l" points="590,450 590,610"/>
+<polyline class="l" points="710,395 910,395"/>
+<polyline class="l" points="175,440 175,650 470,650"/>
+<polyline class="l" points="1010,340 710,150"/>
+<polyline class="l" points="710,650 910,650"/>
+<rect class="e" x="470" y="50" width="240" height="110" rx="10"/>
+<text class="t" x="590.0" y="101.0" text-anchor="middle">USUÁRIO</text>
+<text class="s" x="590.0" y="121.0" text-anchor="middle">aluno · professor · administrador</text>
+<rect class="e" x="60" y="50" width="230" height="80" rx="10"/>
+<text class="t" x="175.0" y="86.0" text-anchor="middle">DISPONIBILIDADE</text>
+<text class="s" x="175.0" y="106.0" text-anchor="middle">janelas e bloqueios</text>
+<rect class="e" x="910" y="50" width="220" height="80" rx="10"/>
+<text class="t" x="1020.0" y="86.0" text-anchor="middle">AUDITORIA</text>
+<text class="s" x="1020.0" y="106.0" text-anchor="middle">operações sensíveis</text>
+<rect class="e" x="470" y="340" width="240" height="110" rx="10"/>
+<text class="t" x="590.0" y="391.0" text-anchor="middle">AULA</text>
+<text class="s" x="590.0" y="411.0" text-anchor="middle">data · hora · estado</text>
+<rect class="e" x="60" y="340" width="230" height="100" rx="10"/>
+<text class="t" x="175.0" y="386.0" text-anchor="middle">MATRÍCULA</text>
+<text class="s" x="175.0" y="406.0" text-anchor="middle">aluno × professor × instrumento</text>
+<rect class="e" x="910" y="340" width="220" height="100" rx="10"/>
+<text class="t" x="1020.0" y="386.0" text-anchor="middle">EVOLUÇÃO</text>
+<text class="s" x="1020.0" y="406.0" text-anchor="middle">conteúdo · feedback · nota</text>
+<rect class="e" x="470" y="610" width="240" height="80" rx="10"/>
+<text class="t" x="590.0" y="655.0" text-anchor="middle">INSTRUMENTO</text>
+<rect class="e" x="910" y="610" width="220" height="80" rx="10"/>
+<text class="t" x="1020.0" y="646.0" text-anchor="middle">MATERIAL</text>
+<text class="s" x="1020.0" y="666.0" text-anchor="middle">links didáticos</text>
+<rect x="318" y="67" width="123" height="18" fill="#fff"/>
+<text class="r" x="380" y="80" text-anchor="middle">define (professor)</text>
+<rect x="291" y="93" width="17" height="18" fill="#fff"/>
+<text class="c" x="300" y="106" text-anchor="middle">1</text>
+<rect x="443" y="93" width="17" height="18" fill="#fff"/>
+<text class="c" x="452" y="106" text-anchor="middle">N</text>
+<rect x="783" y="67" width="54" height="18" fill="#fff"/>
+<text class="r" x="810" y="80" text-anchor="middle">realiza</text>
+<rect x="702" y="93" width="40" height="18" fill="#fff"/>
+<text class="c" x="722" y="106" text-anchor="middle">0..1</text>
+<rect x="887" y="93" width="17" height="18" fill="#fff"/>
+<text class="c" x="896" y="106" text-anchor="middle">N</text>
+<rect x="475" y="242" width="60" height="18" fill="#fff"/>
+<text class="r" x="505" y="255" text-anchor="middle">ministra</text>
+<rect x="649" y="242" width="54" height="18" fill="#fff"/>
+<text class="r" x="676" y="255" text-anchor="middle">assiste</text>
+<rect x="526" y="165" width="17" height="18" fill="#fff"/>
+<text class="c" x="535" y="178" text-anchor="middle">1</text>
+<rect x="526" y="315" width="17" height="18" fill="#fff"/>
+<text class="c" x="535" y="328" text-anchor="middle">N</text>
+<rect x="636" y="165" width="17" height="18" fill="#fff"/>
+<text class="c" x="645" y="178" text-anchor="middle">1</text>
+<rect x="636" y="315" width="17" height="18" fill="#fff"/>
+<text class="c" x="645" y="328" text-anchor="middle">N</text>
+<rect x="276" y="217" width="117" height="18" fill="#fff"/>
+<text class="r" x="335" y="230" text-anchor="middle">aluno e professor</text>
+<rect x="267" y="233" width="136" height="18" fill="#fff"/>
+<text class="r" x="335" y="246" text-anchor="middle">matriculados (N : M)</text>
+<rect x="213" y="317" width="17" height="18" fill="#fff"/>
+<text class="c" x="222" y="330" text-anchor="middle">N</text>
+<rect x="437" y="147" width="17" height="18" fill="#fff"/>
+<text class="c" x="446" y="160" text-anchor="middle">1</text>
+<rect x="609" y="527" width="67" height="18" fill="#fff"/>
+<text class="r" x="642" y="540" text-anchor="middle">é tema de</text>
+<rect x="563" y="455" width="17" height="18" fill="#fff"/>
+<text class="c" x="572" y="468" text-anchor="middle">N</text>
+<rect x="563" y="587" width="17" height="18" fill="#fff"/>
+<text class="c" x="572" y="600" text-anchor="middle">1</text>
+<rect x="739" y="370" width="142" height="18" fill="#fff"/>
+<text class="r" x="810" y="383" text-anchor="middle">gera (aula concluída)</text>
+<rect x="707" y="400" width="40" height="18" fill="#fff"/>
+<text class="c" x="727" y="413" text-anchor="middle">0..1</text>
+<rect x="884" y="400" width="17" height="18" fill="#fff"/>
+<text class="c" x="893" y="413" text-anchor="middle">1</text>
+<rect x="268" y="627" width="123" height="18" fill="#fff"/>
+<text class="r" x="330" y="640" text-anchor="middle">para (instrumento)</text>
+<rect x="151" y="445" width="17" height="18" fill="#fff"/>
+<text class="c" x="160" y="458" text-anchor="middle">N</text>
+<rect x="443" y="627" width="17" height="18" fill="#fff"/>
+<text class="c" x="452" y="640" text-anchor="middle">1</text>
+<rect x="802" y="222" width="136" height="18" fill="#fff"/>
+<text class="r" x="870" y="235" text-anchor="middle">professor registra /</text>
+<rect x="815" y="238" width="111" height="18" fill="#fff"/>
+<text class="r" x="870" y="251" text-anchor="middle">aluno é avaliado</text>
+<rect x="991" y="317" width="17" height="18" fill="#fff"/>
+<text class="c" x="1000" y="330" text-anchor="middle">N</text>
+<rect x="721" y="155" width="17" height="18" fill="#fff"/>
+<text class="c" x="730" y="168" text-anchor="middle">1</text>
+<rect x="789" y="627" width="42" height="18" fill="#fff"/>
+<text class="r" x="810" y="640" text-anchor="middle">apoia</text>
+<rect x="718" y="655" width="17" height="18" fill="#fff"/>
+<text class="c" x="727" y="668" text-anchor="middle">1</text>
+<rect x="887" y="655" width="17" height="18" fill="#fff"/>
+<text class="c" x="896" y="668" text-anchor="middle">N</text>
+<text x="590" y="735" text-anchor="middle" font-size="12" fill="#555">Material também pode ser ligado a uma aula (opcional). A evolução herda aluno, professor e instrumento da aula.</text>
+<text x="590" y="755" text-anchor="middle" font-size="12" fill="#555">Modelo conceitual: entidades, relacionamentos e cardinalidades (sem tipos, chaves ou índices).</text>
+</svg>

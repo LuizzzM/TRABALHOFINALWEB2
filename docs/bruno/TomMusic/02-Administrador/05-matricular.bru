@@ -1,0 +1,32 @@
+meta {
+  name: Matricular aluno
+  type: http
+  seq: 5
+}
+
+post {
+  url: {{baseUrl}}/api/enrollments
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{adminToken}}
+}
+
+body:json {
+  {
+    "studentId": {{alunoId}},
+    "teacherId": {{professorId}},
+    "instrumentId": {{instrumentId}},
+    "notes": "Matricula criada na demonstracao"
+  }
+}
+
+assert {
+  res.status: in [201, 409]
+}
+
+docs {
+  201 na primeira vez; 409 se a matricula ja existe (indice unico parcial no banco).
+}

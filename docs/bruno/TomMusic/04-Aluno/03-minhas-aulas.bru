@@ -1,0 +1,20 @@
+meta {
+  name: Minhas aulas
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{baseUrl}}/api/lessons?page=1&limit=10
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{alunoToken}}
+}
+
+assert {
+  res.status: eq 200
+}
+

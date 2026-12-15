@@ -19,8 +19,8 @@ document.addEventListener('DOMContentLoaded', () => {
     // Carregar dados iniciais
     loadInitialData();
 
-    //Carrega estudantes ficticios somente na pagina feed
-     if (window.location.pathname.includes('feed.html')) {
+    // Página "Feed": lista de alunos reais (somente para professor/admin autenticado)
+    if (window.location.pathname.includes('feed.html')) {
         loadStudents();
     }
 });
@@ -62,16 +62,6 @@ function initializeComponents() {
             menuMobile.innerHTML = '<i class="fas fa-bars"></i>';
         }
         menuMobile.addEventListener('click', toggleMobileMenu);
-    }
-    
-    // Calendário
-    if (document.getElementById('calendario-widget')) {
-        initializeCalendar();
-    }
-    
-    // Gráficos do Admin
-    if (document.getElementById('instrumentChart')) {
-        initializeAdminCharts();
     }
     
     // Carrossel de vídeos
@@ -132,16 +122,6 @@ function setupEventListeners() {
         slot.addEventListener('click', selectTimeSlot);
     });
     
-    // Filtros
-    const filtroInstrumento = document.getElementById('filtro-instrumento');
-    if (filtroInstrumento) {
-        filtroInstrumento.addEventListener('change', filtrarAulas);
-    }
-    
-    const filtroData = document.getElementById('filtro-data');
-    if (filtroData) {
-        filtroData.addEventListener('change', filtrarAulas);
-    }
 }
 
 // ===== MENU MOBILE =====
@@ -268,20 +248,6 @@ function showLoginForm() {
     document.getElementById('loginForm').style.display = 'block';
 }
 
-function handleForgotPassword(event) {
-    event.preventDefault();
-    
-    const email = event.target.querySelector('input[type="email"]').value;
-    
-    showLoading();
-    
-    setTimeout(() => {
-        hideLoading();
-        showSuccess('Instruções enviadas para ' + email);
-        closeForgotPassword();
-    }, 2000);
-}
-
 function closeForgotPassword() {
     document.getElementById('forgotPasswordModal').style.display = 'none';
 }
@@ -289,7 +255,7 @@ function closeForgotPassword() {
 // ===== AGENDAMENTO =====
 function abrirModalAgendamento() {
     document.getElementById('modalAgendamento').style.display = 'block';
-    carregarHorariosDisponiveis();
+    window.carregarHorariosDisponiveis?.();
 }
 
 function fecharModalAgendamento() {
@@ -325,7 +291,7 @@ async function handleAgendamento(event) {
         await apiRequest('/lessons', { method: 'POST', body });
         showSuccess('Aula agendada com sucesso!');
         fecharModalAgendamento();
-        atualizarListaAulas();
+        window.dispatchEvent(new Event('lesson:created'));
     } catch (error) {
         showError(error.message || 'Erro ao agendar aula');
     } finally {
@@ -344,19 +310,6 @@ function selectTimeSlot(event) {
     selectedTimeSlot = event.target.textContent;
 }
 
-async function carregarHorariosDisponiveis() {
-    const data = document.getElementById('data').value;
-    const professor = document.getElementById('aluno').value;
-    
-    if (data && professor) {
-        // Carregar horários disponíveis via API
-        // Por enquanto, apenas mostrar todos os horários
-        document.querySelectorAll('.time-slot').forEach(slot => {
-            slot.disabled = false;
-        });
-    }
-}
-
 // ===== GERENCIAMENTO DE ALUNOS =====
 function abrirModalAluno() {
     document.getElementById('modalAluno').style.display = 'block';
@@ -371,7 +324,8 @@ async function handleNovoAluno(event) {
     event.preventDefault();
 
     // A tela não pede senha: geramos uma provisória e mostramos ao responsável.
-    const tempPassword = 'tom' + Math.floor(100000 + Math.random() * 900000);
+    const bytes = crypto.getRandomValues(new Uint8Array(9));
+    const tempPassword = 'tm' + Array.from(bytes, (b) => b.toString(36).padStart(2, '0')).join('').slice(0, 12);
 
     try {
         showLoading();
@@ -387,7 +341,7 @@ async function handleNovoAluno(event) {
         });
         showSuccess(`Aluno cadastrado! Senha provisória: ${tempPassword}`);
         fecharModalAluno();
-        atualizarTabelaAlunos();
+        window.dispatchEvent(new Event('student:created'));
     } catch (error) {
         showError(error.message || 'Erro ao cadastrar aluno');
     } finally {
@@ -396,87 +350,7 @@ async function handleNovoAluno(event) {
 }
 
 // ===== CALENDÁRIO =====
-function initializeCalendar() {
-    const calendarWidget = document.getElementById('calendario-widget');
-    if (!calendarWidget) return;
-    
-    // Implementar calendário simples
-    const currentDate = new Date();
-    const month = currentDate.getMonth();
-    const year = currentDate.getFullYear();
-    
-    const calendar = generateCalendarHTML(month, year);
-    calendarWidget.innerHTML = calendar;
-    
-    // Adicionar event listeners para os dias
-    calendarWidget.querySelectorAll('.calendar-day').forEach(day => {
-        day.addEventListener('click', selecionarDia);
-    });
-}
-
-function generateCalendarHTML(month, year) {
-    const firstDay = new Date(year, month, 1).getDay();
-    const daysInMonth = new Date(year, month + 1, 0).getDate();
-    const monthNames = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho',
-                       'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
-    
-    let html = `
-        <div class="calendar-header">
-            <button onclick="changeMonth(-1)"><i class="fas fa-chevron-left"></i></button>
-            <h3>${monthNames[month]} ${year}</h3>
-            <button onclick="changeMonth(1)"><i class="fas fa-chevron-right"></i></button>
-        </div>
-        <div class="calendar-grid">
-            <div class="calendar-day-header">Dom</div>
-            <div class="calendar-day-header">Seg</div>
-            <div class="calendar-day-header">Ter</div>
-            <div class="calendar-day-header">Qua</div>
-            <div class="calendar-day-header">Qui</div>
-            <div class="calendar-day-header">Sex</div>
-            <div class="calendar-day-header">Sáb</div>
-    `;
-    
-    // Adicionar dias vazios no início
-    for (let i = 0; i < firstDay; i++) {
-        html += '<div class="calendar-day empty"></div>';
-    }
-    
-    // Adicionar dias do mês
-    for (let day = 1; day <= daysInMonth; day++) {
-        const hasClass = Math.random() > 0.7; // Simulação de aulas marcadas
-        html += `<div class="calendar-day ${hasClass ? 'has-class' : ''}" data-day="${day}">${day}</div>`;
-    }
-    
-    html += '</div>';
-    
-    return html;
-}
-
-function changeMonth(direction) {
-    // Implementar mudança de mês
-    console.log('Mudar mês:', direction);
-}
-
-function selecionarDia(event) {
-    const day = event.target.dataset.day;
-    if (day) {
-        // Carregar aulas do dia selecionado
-        console.log('Dia selecionado:', day);
-    }
-}
-
 // ===== FILTROS =====
-function filtrarAulas() {
-    const instrumento = document.getElementById('filtro-instrumento').value;
-    const data = document.getElementById('filtro-data').value;
-    
-    // Implementar lógica de filtro
-    console.log('Filtrar por:', instrumento, data);
-    
-    // Atualizar lista de aulas
-    atualizarListaAulas();
-}
-
 function filtrarPacotes(instrumento) {
     const pacotes = document.querySelectorAll('[data-instrumento]');
     
@@ -496,70 +370,6 @@ function filtrarPacotes(instrumento) {
 }
 
 // ===== GRÁFICOS ADMIN =====
-function initializeAdminCharts() {
-    // Gráfico de Instrumentos
-    const instrumentCtx = document.getElementById('instrumentChart');
-    if (instrumentCtx) {
-        new Chart(instrumentCtx, {
-            type: 'doughnut',
-            data: {
-                labels: ['Violão', 'Guitarra', 'Piano', 'Bateria', 'Baixo'],
-                datasets: [{
-                    data: [45, 25, 20, 15, 10],
-                    backgroundColor: [
-                        '#FF6384',
-                        '#36A2EB',
-                        '#FFCE56',
-                        '#4BC0C0',
-                        '#9966FF'
-                    ]
-                }]
-            },
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                plugins: {
-                    legend: {
-                        position: 'bottom'
-                    }
-                }
-            }
-        });
-    }
-    
-    // Gráfico de Crescimento
-    const growthCtx = document.getElementById('growthChart');
-    if (growthCtx) {
-        new Chart(growthCtx, {
-            type: 'line',
-            data: {
-                labels: ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun'],
-                datasets: [{
-                    label: 'Novos Alunos',
-                    data: [12, 19, 15, 25, 22, 30],
-                    borderColor: '#36A2EB',
-                    backgroundColor: 'rgba(54, 162, 235, 0.1)',
-                    tension: 0.4
-                }]
-            },
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                plugins: {
-                    legend: {
-                        display: false
-                    }
-                },
-                scales: {
-                    y: {
-                        beginAtZero: true
-                    }
-                }
-            }
-        });
-    }
-}
-
 // ===== CARROSSEL DE VÍDEOS =====
 function initializeVideoCarousel() {
     // Implementar carrossel simples
@@ -600,15 +410,6 @@ function initializeNotifications() {
     
     // Configurar verificação periódica
     setInterval(checkPendingNotifications, 60000); // A cada minuto
-}
-
-function checkPendingNotifications() {
-    // Simular verificação de notificações
-    const hasUpcomingClass = Math.random() > 0.8;
-    
-    if (hasUpcomingClass && Notification.permission === 'granted') {
-        showNotification('Lembrete de Aula', 'Sua aula de música começa em 30 minutos!');
-    }
 }
 
 function showNotification(title, body) {
@@ -707,36 +508,6 @@ function showInfo(message) {
     showToast(message, 'info');
 }
 
-function showToast(message, type = 'info') {
-    // Criar container de toasts se não existir
-    let toastContainer = document.getElementById('toastContainer');
-    if (!toastContainer) {
-        toastContainer = document.createElement('div');
-        toastContainer.id = 'toastContainer';
-        toastContainer.className = 'toast-container';
-        document.body.appendChild(toastContainer);
-    }
-    
-    // Criar toast
-    const toast = document.createElement('div');
-    toast.className = `toast toast-${type}`;
-    toast.innerHTML = `
-        <i class="fas fa-${type === 'success' ? 'check-circle' : type === 'error' ? 'exclamation-circle' : 'info-circle'}"></i>
-        <span>${message}</span>
-    `;
-    
-    toastContainer.appendChild(toast);
-    
-    // Animar entrada
-    setTimeout(() => toast.classList.add('show'), 10);
-    
-    // Remover após 4 segundos
-    setTimeout(() => {
-        toast.classList.remove('show');
-        setTimeout(() => toast.remove(), 300);
-    }, 4000);
-}
-
 function resetarFormulario(formId) {
     const form = document.getElementById(formId);
     if (form) {
@@ -747,18 +518,6 @@ function resetarFormulario(formId) {
         });
     }
 }
-
-function atualizarListaAulas() {
-    // Implementar atualização da lista de aulas
-    console.log('Atualizar lista de aulas');
-}
-
-function atualizarTabelaAlunos() {
-    // Implementar atualização da tabela de alunos
-    console.log('Atualizar tabela de alunos');
-}
-
-
 
 // ===== DADOS INICIAIS =====
 function loadInitialData() {
@@ -799,7 +558,7 @@ async function initStudentScheduling() {
         return;
     }
 
-    dateInput.min = new Date().toISOString().slice(0, 10);
+    dateInput.min = todayISO();
 
     async function refreshSlots() {
         selectedTimeSlot = null;
@@ -840,6 +599,7 @@ async function initStudentScheduling() {
             fecharModalAgendarAula();
             form.reset();
             refreshSlots();
+            window.dispatchEvent(new Event('lesson:created'));
         } catch (error) {
             showError(error.message || 'Erro ao agendar aula');
         } finally {
@@ -854,6 +614,8 @@ async function initManagementScheduling() {
     const form = document.getElementById('formAgendamento');
     if (!form) return;
     const me = JSON.parse(localStorage.getItem('currentUser') || '{}');
+    // Só professor/admin carregam dados de gerenciamento (o back-end também bloqueia os demais).
+    if (!['ADMIN', 'PROFESSOR'].includes(me.role)) return;
     const studentSelect = document.getElementById('aluno');
     const instrumentSelect = document.getElementById('instrumento');
 
@@ -875,7 +637,6 @@ async function initManagementScheduling() {
             group.innerHTML = '<label for="professor">Professor:</label>' +
                 '<select id="professor" required><option value="">Selecione um professor</option>' +
                 teachers.map(t => `<option value="${t.id}">${escapeHtml(t.name)}</option>`).join('') + '</select>';
-                window.dispatchEvent(new Event('lesson:created'));
             studentSelect.closest('.form-group').before(group);
         }
     } catch (error) {
@@ -907,7 +668,6 @@ window.abrirModalAgendarAula = abrirModalAgendarAula;
 window.fecharModalAgendarAula = fecharModalAgendarAula;
 window.abrirModalAluno = abrirModalAluno;
 window.fecharModalAluno = fecharModalAluno;
-window.changeMonth = changeMonth;
 window.filtrarPacotes = filtrarPacotes;
 window.toggleFaq = toggleFaq;
 window.toggleSidebar = toggleSidebar;
@@ -915,56 +675,75 @@ window.abrirChat = abrirChat;
 
 //Funcoes da API
 
-function loadStudents() {
-    // Elemento onde os alunos serão exibidos
-    const studentsContainer = document.createElement('div');
-    studentsContainer.className = 'students-container';
-    document.querySelector('h1').after(studentsContainer);
 
-    // Adiciona um loading enquanto os dados são carregados
-    studentsContainer.innerHTML = '<p class="loading">Carregando alunos...</p>';
 
-    // Busca os dados na API
-    fetch('https://jsonplaceholder.typicode.com/users')
-        .then(response => {
-            if (!response.ok) {
-                throw new Error('Erro ao carregar dados');
-            }
-            return response.json();
-        })
-        .then(users => {
-            // Limpa o loading
-            studentsContainer.innerHTML = '';
+// ===== RECUPERAÇÃO DE SENHA =====
+// O sistema não envia e-mails: a redefinição é feita pela administração da escola.
+function handleForgotPassword(event) {
+    event.preventDefault();
+    closeForgotPassword();
+    showInfo('A recuperação automática de senha ainda não está disponível. Peça a redefinição à administração da escola.');
+}
 
-            // Limita para 6 alunos (opcional)
-            const students = users.slice(0, 6);
+// ===== NOTIFICAÇÕES REAIS =====
+// Avisa (uma vez por aula) quando falta até 30 minutos para a próxima aula do usuário,
+// no horário da escola. Só funciona com a permissão de notificações concedida.
+function schoolNow() {
+    const parts = new Intl.DateTimeFormat('en-CA', {
+        timeZone: 'America/Sao_Paulo', year: 'numeric', month: '2-digit', day: '2-digit',
+        hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
+    }).formatToParts(new Date());
+    const get = (t) => parts.find((p) => p.type === t).value;
+    return { date: `${get('year')}-${get('month')}-${get('day')}`, minutes: Number(get('hour')) * 60 + Number(get('minute')) };
+}
 
-            // Cria os cards para cada aluno
-            students.forEach(student => {
-                const studentCard = document.createElement('div');
-                studentCard.className = 'student-card';
+async function checkPendingNotifications() {
+    if (!localStorage.getItem('authToken') || !('Notification' in window) || Notification.permission !== 'granted') return;
+    try {
+        const summary = await apiRequest('/dashboard/summary');
+        const next = summary.upcomingLessons?.[0];
+        if (!next) return;
+        const now = schoolNow();
+        const [h, m] = next.time.split(':').map(Number);
+        const diff = next.date === now.date ? h * 60 + m - now.minutes : null;
+        const key = `notified-${next.id}`;
+        if (diff !== null && diff > 0 && diff <= 30 && !sessionStorage.getItem(key)) {
+            sessionStorage.setItem(key, '1');
+            showNotification('Lembrete de Aula', `Sua aula de ${next.instrument.name} começa em ${diff} minuto(s)!`);
+        }
+    } catch {
+        // Sem conexão ou sessão expirada: tenta de novo no próximo ciclo.
+    }
+}
 
-                // Cria um instrumento musical aleatório para cada aluno
-                const instruments = ['Violão', 'Piano', 'Bateria', 'Violino', 'Canto', 'Guitarra'];
-                const randomInstrument = instruments[Math.floor(Math.random() * instruments.length)];
-
-                studentCard.innerHTML = `
-                    <div class="student-avatar">
-                        <img src="https://i.pravatar.cc/150?u=${student.id}" alt="${escapeHtml(student.name)}">
-                    </div>
-                    <div class="student-info">
-                        <h3>${escapeHtml(student.name)}</h3>
-                        <p><strong>Instrumento:</strong> ${randomInstrument}</p>
-                        <p><strong>Cidade:</strong> ${escapeHtml(student.address.city)}</p>
-                        <p><strong>Email:</strong> ${escapeHtml(student.email)}</p>
-                    </div>
-                `;
-
-                studentsContainer.appendChild(studentCard);
-            });
-        })
-        .catch(error => {
-            console.error('Erro:', error);
-            studentsContainer.innerHTML = '<p class="error">Não foi possível carregar os alunos no momento.</p>';
-        });
+// ===== ALUNOS (página Feed) =====
+// A lista vem do banco e só é exibida a professores e administradores (dados pessoais).
+async function loadStudents() {
+    const box = document.createElement('div');
+    box.className = 'students-container';
+    document.querySelector('h1').after(box);
+    const role = JSON.parse(localStorage.getItem('currentUser') || '{}').role;
+    if (!['ADMIN', 'PROFESSOR'].includes(role)) {
+        box.innerHTML = '<p>Esta lista é exibida apenas para professores e administradores autenticados. <a href="login.html">Entrar</a></p>';
+        return;
+    }
+    box.innerHTML = '<p class="loading">Carregando alunos...</p>';
+    try {
+        const [students, enrollments] = await Promise.all([apiRequest('/users?role=ALUNO'), apiRequest('/enrollments')]);
+        box.innerHTML = students.length ? '' : '<p>Nenhum aluno cadastrado ainda.</p>';
+        for (const student of students) {
+            const instruments = [...new Set(enrollments.filter((e) => e.studentId === student.id && e.status === 'ATIVA').map((e) => e.instrument.name))];
+            const card = document.createElement('div');
+            card.className = 'student-card';
+            card.innerHTML = `
+                <div class="student-info">
+                    <h3>${escapeHtml(student.name)}</h3>
+                    <p><strong>Instrumento:</strong> ${escapeHtml(instruments.join(', ') || 'sem matrícula')}</p>
+                    <p><strong>Email:</strong> ${escapeHtml(student.email)}</p>
+                </div>`;
+            box.appendChild(card);
+        }
+    } catch (error) {
+        box.innerHTML = `<p class="error" role="alert">${escapeHtml(error.message)}</p>`;
+    }
 }

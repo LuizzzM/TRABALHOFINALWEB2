@@ -1,0 +1,45 @@
+/* Telas de dados reais (indicadores, matrículas, disponibilidade, evolução, materiais).
+   Segue o tema escuro do site (modern.css). */
+.painel-section { margin: 2rem 0; padding: 1.25rem 1.5rem; background: #161616; border: 1px solid #3a3a3a; border-radius: 12px; }
+.painel-section > h3 { margin: 0 0 1rem; font-size: 1.15rem; display: flex; gap: .6rem; align-items: center; }
+.painel-section > h3 i { color: #ec7063; }
+.painel-grid { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
+.painel-kpi { background: #232323; border: 1px solid #3a3a3a; border-radius: 10px; padding: .9rem 1rem; }
+.painel-kpi strong { display: block; font-size: 1.7rem; line-height: 1.2; }
+.painel-kpi span { opacity: .8; font-size: .9rem; }
+.painel-kpi small { display: block; opacity: .65; margin-top: .25rem; }
+.estado-vazio { opacity: .75; margin: .5rem 0; }
+.estado-erro { color: #ec7063; margin: .5rem 0; }
+.painel-form { display: grid; gap: .75rem; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); align-items: end; margin-bottom: 1rem; }
+.painel-form label { display: block; font-size: .85rem; margin-bottom: .25rem; opacity: .9; }
+.painel-form input, .painel-form select, .painel-form textarea { width: 100%; padding: .55rem .65rem; border-radius: 8px; border: 1px solid #3a3a3a; background: #0b0b0b; color: inherit; font: inherit; }
+.painel-form textarea { min-height: 4.5rem; resize: vertical; }
+.painel-form .campo-largo { grid-column: 1 / -1; }
+.painel-form input:focus-visible, .painel-form select:focus-visible, .painel-form textarea:focus-visible,
+.painel-btn:focus-visible { outline: 2px solid #5dade2; outline-offset: 2px; }
+.painel-btn { padding: .5rem .9rem; border-radius: 8px; border: 1px solid #3a3a3a; background: #232323; color: inherit; cursor: pointer; font: inherit; }
+.painel-btn:hover:not(:disabled) { border-color: #ec7063; }
+.painel-btn:disabled { opacity: .5; cursor: not-allowed; }
+.painel-btn.primario { background: #ec7063; border-color: #ec7063; color: #111; font-weight: 600; }
+.painel-btn.perigo { border-color: #ec7063; color: #ec7063; }
+.painel-btn.pequeno { padding: .25rem .55rem; font-size: .8rem; }
+.painel-tabela { width: 100%; border-collapse: collapse; font-size: .92rem; }
+.painel-tabela th, .painel-tabela td { padding: .55rem .6rem; border-bottom: 1px solid #3a3a3a; text-align: left; vertical-align: middle; }
+.painel-tabela th { opacity: .75; font-weight: 600; }
+.painel-rolagem { overflow-x: auto; }
+.painel-paginacao { display: flex; gap: .75rem; align-items: center; justify-content: flex-end; margin-top: .75rem; font-size: .9rem; }
+.barra-linha { display: grid; grid-template-columns: minmax(90px, 30%) 1fr auto; gap: .6rem; align-items: center; margin: .45rem 0; font-size: .9rem; }
+.barra-trilho { background: #0b0b0b; border-radius: 99px; height: .7rem; overflow: hidden; border: 1px solid #3a3a3a; }
+.barra-preench { background: #5dade2; height: 100%; border-radius: 99px; }
+.badge-falta { background: #e67e22; color: #111; }
+.estrelas { color: #f39c12; letter-spacing: .1em; }
+.lista-simples { list-style: none; margin: 0; padding: 0; }
+.lista-simples li { padding: .6rem 0; border-bottom: 1px solid #3a3a3a; }
+.lista-simples li:last-child { border-bottom: 0; }
+.formulas { font-size: .82rem; opacity: .7; margin-top: 1rem; }
+.formulas dt { font-weight: 600; margin-top: .4rem; }
+.formulas dd { margin: 0; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+@media (max-width: 640px) { .painel-section { padding: 1rem; } .barra-linha { grid-template-columns: 1fr auto; } .barra-linha .barra-trilho { grid-column: 1 / -1; } }
+button.calendar-day { font: inherit; color: inherit; background: transparent; border: 0; cursor: pointer; }
+.calendar-day.selected { outline: 2px solid #5dade2; }

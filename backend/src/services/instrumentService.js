@@ -1,4 +1,5 @@
 import { conflict, notFound } from '../utils/AppError.js';
+import { listMaybePaged } from '../utils/pagination.js';
 
 export function createInstrumentService({ instrumentRepository }) {
   const mustFind = async (id) => {
@@ -8,7 +9,11 @@ export function createInstrumentService({ instrumentRepository }) {
   };
 
   return {
-    list: () => instrumentRepository.findAll(),
+    // Sem page/limit mantém o contrato original (array simples).
+    list: (query = {}) => {
+      const { page: _p, limit: _l, sortBy: _s, sortOrder: _o, ...filters } = query;
+      return listMaybePaged(instrumentRepository, filters, query);
+    },
     getById: (id) => mustFind(id),
 
     async create(data) {
@@ -29,8 +34,10 @@ export function createInstrumentService({ instrumentRepository }) {
 
     async remove(id) {
       await mustFind(id);
-      if ((await instrumentRepository.countLessons(id)) > 0) {
-        throw conflict('Instrumento possui aulas vinculadas e não pode ser removido');
+      if ((await instrumentRepository.countLinks(id)) > 0) {
+        throw conflict(
+          'Instrumento possui aulas, matrículas ou registros vinculados e não pode ser removido',
+        );
       }
       await instrumentRepository.remove(id);
     },

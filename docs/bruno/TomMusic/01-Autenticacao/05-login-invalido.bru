@@ -1,0 +1,23 @@
+meta {
+  name: Login com senha errada (401)
+  type: http
+  seq: 5
+}
+
+post {
+  url: {{baseUrl}}/api/auth/login
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "email": "{{alunoEmail}}",
+    "password": "senha-errada-123"
+  }
+}
+
+assert {
+  res.status: eq 401
+}
+

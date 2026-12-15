@@ -4,6 +4,12 @@ import { createApp } from './app.js';
 import { createUserRepository } from './repositories/userRepository.js';
 import { createInstrumentRepository } from './repositories/instrumentRepository.js';
 import { createLessonRepository } from './repositories/lessonRepository.js';
+import { createAvailabilityRepository } from './repositories/availabilityRepository.js';
+import { createEnrollmentRepository } from './repositories/enrollmentRepository.js';
+import { createProgressRepository } from './repositories/progressRepository.js';
+import { createAuditRepository } from './repositories/auditRepository.js';
+import { createMaterialRepository } from './repositories/materialRepository.js';
+import { createDashboardRepository } from './repositories/dashboardRepository.js';
 
 const prisma = new PrismaClient();
 
@@ -13,7 +19,14 @@ const app = createApp({
     userRepository: createUserRepository(prisma),
     instrumentRepository: createInstrumentRepository(prisma),
     lessonRepository: createLessonRepository(prisma),
+    availabilityRepository: createAvailabilityRepository(prisma),
+    enrollmentRepository: createEnrollmentRepository(prisma),
+    progressRepository: createProgressRepository(prisma),
+    auditRepository: createAuditRepository(prisma),
+    materialRepository: createMaterialRepository(prisma),
+    dashboardRepository: createDashboardRepository(prisma),
   },
+  healthCheck: () => prisma.$queryRaw`SELECT 1`,
 });
 
 // A Vercel usa o app exportado como função serverless.

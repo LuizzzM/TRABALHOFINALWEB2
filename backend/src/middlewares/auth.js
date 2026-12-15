@@ -17,16 +17,19 @@ export function createAuthenticate({ userRepository, jwtSecret }) {
     }
 
     const user = await userRepository.findById(Number(payload.sub));
-    if (!user) throw unauthorized('Usuário do token não existe mais');
+    if (!user || user.active === false)
+      throw unauthorized('Usuário do token não existe mais ou foi desativado');
     req.user = toPublicUser(user);
     next();
   });
 }
 
-export const authorize = (...roles) => (req, _res, next) => {
-  if (!roles.includes(req.user.role)) return next(forbidden());
-  next();
-};
+export const authorize =
+  (...roles) =>
+  (req, _res, next) => {
+    if (!roles.includes(req.user.role)) return next(forbidden());
+    next();
+  };
 
 // Permite apenas o próprio usuário ou um ADMIN (usado antes do upload).
 export const selfOrAdmin = (req, _res, next) => {

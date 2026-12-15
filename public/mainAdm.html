@@ -755,6 +755,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
     <link rel="stylesheet" href="css/modern.css">
+    <link rel="stylesheet" href="css/painel.css">
 </head>
 <body>
     <div class="admin-dashboard">
@@ -786,15 +787,21 @@
                         </a>
                     </li>
                     <li>
+                        <a href="#matriculas">
+                            <i class="fas fa-id-card"></i>
+                            <span>Matrículas</span>
+                        </a>
+                    </li>
+                    <li>
                         <a href="#professores">
                             <i class="fas fa-chalkboard-teacher"></i>
                             <span>Professores</span>
                         </a>
                     </li>
                     <li>
-                        <a href="#financeiro">
+                        <a href="#" aria-disabled="true" tabindex="-1" title="Em breve: o sistema ainda não possui módulo financeiro" onclick="return false">
                             <i class="fas fa-dollar-sign"></i>
-                            <span>Financeiro</span>
+                            <span>Financeiro (em breve)</span>
                         </a>
                     </li>
                     <li>
@@ -804,9 +811,9 @@
                         </a>
                     </li>
                     <li>
-                        <a href="#configuracoes">
-                            <i class="fas fa-cog"></i>
-                            <span>Configurações</span>
+                        <a href="#auditoria">
+                            <i class="fas fa-shield-alt"></i>
+                            <span>Auditoria</span>
                         </a>
                     </li>
                 </ul>
@@ -861,177 +868,10 @@
                 </div>
 
                 <!-- Estatísticas Principais -->
-                <section class="stats-overview">
-                    <div class="stat-card primary">
-                        <div class="stat-icon">
-                            <i class="fas fa-users"></i>
-                        </div>
-                        <div class="stat-details">
-                            <h3>Total de Alunos</h3>
-                            <p class="stat-number">12</p>
-                            <span class="stat-change positive">
-                                <i class="fas fa-arrow-up"></i> 12% este mês
-                            </span>
-                        </div>
-                    </div>
-
-                    <div class="stat-card success">
-                        <div class="stat-icon">
-                            <i class="fas fa-calendar-check"></i>
-                        </div>
-                        <div class="stat-details">
-                            <h3>Aulas Este Mês</h3>
-                            <p class="stat-number">22</p>
-                            <span class="stat-change positive">
-                                <i class="fas fa-arrow-up"></i> 8% este mês
-                            </span>
-                        </div>
-                    </div>
-
-                    <div class="stat-card warning">
-                        <div class="stat-icon">
-                            <i class="fas fa-dollar-sign"></i>
-                        </div>
-                        <div class="stat-details">
-                            <h3>Receita Mensal</h3>
-                            <p class="stat-number">R$ 3500</p>
-                            <span class="stat-change positive">
-                                <i class="fas fa-arrow-up"></i> 15% este mês
-                            </span>
-                        </div>
-                    </div>
-
-                    <div class="stat-card info">
-                        <div class="stat-icon">
-                            <i class="fas fa-chalkboard-teacher"></i>
-                        </div>
-                        <div class="stat-details">
-                            <h3>Professores Ativos</h3>
-                            <p class="stat-number">1</p>
-                            <span class="stat-change neutral">
-                                <i class="fas fa-minus"></i> Sem mudanças
-                            </span>
-                        </div>
-                    </div>
-                </section>
+                <section class="stats-overview" id="admin-stats" aria-label="Indicadores gerais"></section>
 
                 <!-- Gráficos e Análises -->
-                <section class="charts-section">
-                    <div class="chart-container">
-                        <div class="chart-header">
-                            <h3>Aulas por Instrumento</h3>
-                            <select class="chart-filter">
-                                <option>Este Mês</option>
-                                <option>Últimos 3 Meses</option>
-                                <option>Este Ano</option>
-                            </select>
-                        </div>
-                        <div class="static-chart" id="instrumentChart">
-                            <div class="chart-legend">
-                                <div class="legend-item">
-                                    <span class="legend-color" style="background: #667eea;"></span>
-                                    <span>Violão (35%)</span>
-                                </div>
-                                <div class="legend-item">
-                                    <span class="legend-color" style="background: #764ba2;"></span>
-                                    <span>Piano (25%)</span>
-                                </div>
-                                <div class="legend-item">
-                                    <span class="legend-color" style="background: #f093fb;"></span>
-                                    <span>Bateria (15%)</span>
-                                </div>
-                                <div class="legend-item">
-                                    <span class="legend-color" style="background: #f5576c;"></span>
-                                    <span>Guitarra (12%)</span>
-                                </div>
-                                <div class="legend-item">
-                                    <span class="legend-color" style="background: #4facfe;"></span>
-                                    <span>Canto (8%)</span>
-                                </div>
-                                <div class="legend-item">
-                                    <span class="legend-color" style="background: #00f2fe;"></span>
-                                    <span>Baixo (5%)</span>
-                                </div>
-                            </div>
-                            <div class="donut-chart">
-                                <svg width="200" height="200" viewBox="0 0 200 200">
-                                    <circle cx="100" cy="100" r="80" fill="transparent" stroke="#667eea" stroke-width="20" stroke-dasharray="175.929 502.655" stroke-dashoffset="0" transform="rotate(-90 100 100)"/>
-                                    <circle cx="100" cy="100" r="80" fill="transparent" stroke="#764ba2" stroke-width="20" stroke-dasharray="125.664 502.655" stroke-dashoffset="-175.929" transform="rotate(-90 100 100)"/>
-                                    <circle cx="100" cy="100" r="80" fill="transparent" stroke="#f093fb" stroke-width="20" stroke-dasharray="75.398 502.655" stroke-dashoffset="-301.593" transform="rotate(-90 100 100)"/>
-                                    <circle cx="100" cy="100" r="80" fill="transparent" stroke="#f5576c" stroke-width="20" stroke-dasharray="60.319 502.655" stroke-dashoffset="-376.991" transform="rotate(-90 100 100)"/>
-                                    <circle cx="100" cy="100" r="80" fill="transparent" stroke="#4facfe" stroke-width="20" stroke-dasharray="40.212 502.655" stroke-dashoffset="-437.31" transform="rotate(-90 100 100)"/>
-                                    <circle cx="100" cy="100" r="80" fill="transparent" stroke="#00f2fe" stroke-width="20" stroke-dasharray="25.133 502.655" stroke-dashoffset="-477.522" transform="rotate(-90 100 100)"/>
-                                </svg>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="chart-container">
-                        <div class="chart-header">
-                            <h3>Crescimento de Alunos</h3>
-                            <select class="chart-filter">
-                                <option>Últimos 6 Meses</option>
-                                <option>Este Ano</option>
-                                <option>Todo Período</option>
-                            </select>
-                        </div>
-                        <div class="static-chart" id="growthChart">
-                            <div class="line-chart">
-                                <svg width="100%" height="250" viewBox="0 0 400 250">
-                                    <!-- Grid lines -->
-                                    <defs>
-                                        <pattern id="grid" width="50" height="25" patternUnits="userSpaceOnUse">
-                                            <path d="M 50 0 L 0 0 0 25" fill="none" stroke="#f0f0f0" stroke-width="1"/>
-                                        </pattern>
-                                    </defs>
-                                    <rect width="100%" height="100%" fill="url(#grid)" />
-                                    
-                                    <!-- Y-axis labels -->
-                                    <text x="20" y="25" font-size="12" fill="#666" text-anchor="end">60</text>
-                                    <text x="20" y="65" font-size="12" fill="#666" text-anchor="end">45</text>
-                                    <text x="20" y="105" font-size="12" fill="#666" text-anchor="end">30</text>
-                                    <text x="20" y="145" font-size="12" fill="#666" text-anchor="end">15</text>
-                                    <text x="20" y="185" font-size="12" fill="#666" text-anchor="end">0</text>
-                                    
-                                    <!-- X-axis labels -->
-                                    <text x="65" y="210" font-size="12" fill="#666" text-anchor="middle">Ago</text>
-                                    <text x="125" y="210" font-size="12" fill="#666" text-anchor="middle">Set</text>
-                                    <text x="185" y="210" font-size="12" fill="#666" text-anchor="middle">Out</text>
-                                    <text x="245" y="210" font-size="12" fill="#666" text-anchor="middle">Nov</text>
-                                    <text x="305" y="210" font-size="12" fill="#666" text-anchor="middle">Dez</text>
-                                    <text x="365" y="210" font-size="12" fill="#666" text-anchor="middle">Jan</text>
-                                    
-                                    <!-- Line path -->
-                                    <path d="M 65 155 L 125 135 L 185 145 L 245 115 L 305 125 L 365 95" 
-                                          fill="none" 
-                                          stroke="#667eea" 
-                                          stroke-width="3" 
-                                          stroke-linecap="round"/>
-                                    
-                                    <!-- Area under line -->
-                                    <path d="M 65 155 L 125 135 L 185 145 L 245 115 L 305 125 L 365 95 L 365 190 L 65 190 Z" 
-                                          fill="rgba(102, 126, 234, 0.1)"/>
-                                    
-                                    <!-- Data points -->
-                                    <circle cx="65" cy="155" r="4" fill="#667eea" stroke="#fff" stroke-width="2"/>
-                                    <circle cx="125" cy="135" r="4" fill="#667eea" stroke="#fff" stroke-width="2"/>
-                                    <circle cx="185" cy="145" r="4" fill="#667eea" stroke="#fff" stroke-width="2"/>
-                                    <circle cx="245" cy="115" r="4" fill="#667eea" stroke="#fff" stroke-width="2"/>
-                                    <circle cx="305" cy="125" r="4" fill="#667eea" stroke="#fff" stroke-width="2"/>
-                                    <circle cx="365" cy="95" r="4" fill="#667eea" stroke="#fff" stroke-width="2"/>
-                                    
-                                    <!-- Value labels on points -->
-                                    <text x="65" y="145" font-size="10" fill="#667eea" text-anchor="middle" font-weight="bold">25</text>
-                                    <text x="125" y="125" font-size="10" fill="#667eea" text-anchor="middle" font-weight="bold">32</text>
-                                    <text x="185" y="135" font-size="10" fill="#667eea" text-anchor="middle" font-weight="bold">28</text>
-                                    <text x="245" y="105" font-size="10" fill="#667eea" text-anchor="middle" font-weight="bold">45</text>
-                                    <text x="305" y="115" font-size="10" fill="#667eea" text-anchor="middle" font-weight="bold">38</text>
-                                    <text x="365" y="85" font-size="10" fill="#667eea" text-anchor="middle" font-weight="bold">52</text>
-                                </svg>
-                            </div>
-                        </div>
-                    </div>
-                </section>
+                <section class="charts-section" id="admin-charts" aria-label="Gráficos"></section>
 
                 <!-- Tabelas de Dados -->
                 <section class="data-tables">
@@ -1053,126 +893,41 @@
                                         <th>Ações</th>
                                     </tr>
                                 </thead>
-                                <tbody>
-                                    <tr>
-                                        <td>14:00</td>
-                                        <td>Maria Silva</td>
-                                        <td>Prof. Anthony Guimarães</td>
-                                        <td><i class="fas fa-guitar"></i> Violão</td>
-                                        <td><span class="badge badge-confirmado">Confirmado</span></td>
-                                        <td>
-                                            <button class="btn-icon" title="Ver detalhes">
-                                                <i class="fas fa-eye"></i>
-                                            </button>
-                                        </td>
-                                    </tr>
-                                    <tr>
-                                        <td>15:30</td>
-                                        <td>João Pedro</td>
-                                        <td>Prof. Anthony Guimarães</td>
-                                        <td><i class="fas fa-keyboard"></i> Teclado</td>
-                                        <td><span class="badge badge-pendente">Pendente</span></td>
-                                        <td>
-                                            <button class="btn-icon" title="Ver detalhes">
-                                                <i class="fas fa-eye"></i>
-                                            </button>
-                                        </td>
-                                    </tr>
-                                    <tr>
-                                        <td>17:00</td>
-                                        <td>Lucas Santos</td>
-                                        <td>Prof. Anthony Guimarães</td>
-                                        <td><i class="fas fa-drum"></i> Bateria</td>
-                                        <td><span class="badge badge-confirmado">Confirmado</span></td>
-                                        <td>
-                                            <button class="btn-icon" title="Ver detalhes">
-                                                <i class="fas fa-eye"></i>
-                                            </button>
-                                        </td>
-                                    </tr>
-                                </tbody>
+                                <tbody><tr><td colspan="6" style="text-align:center;opacity:.7">Carregando…</td></tr></tbody>
                             </table>
                         </div>
                     </div>
 
-                    <!-- Novos Alunos -->
-                    <div class="table-section">
-                        <div class="table-header">
-                            <h3>Novos Alunos</h3>
-                            <a href="#alunos" class="view-all">Ver Todos</a>
-                        </div>
-                        <div class="table-responsive">
-                            <table class="admin-table">
-                                <thead>
-                                    <tr>
-                                        <th>Nome</th>
-                                        <th>Data Cadastro</th>
-                                        <th>Instrumento</th>
-                                        <th>Plano</th>
-                                        <th>Ações</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    <tr>
-                                        <td>
-                                            <div class="user-info">
-                                                <img src="images/aluno1.jpg" alt="Aluno">
-                                                <span>Fernanda Costa</span>
-                                            </div>
-                                        </td>
-                                        <td>15/01/2025</td>
-                                        <td>Bateria</td>
-                                        <td><span class="badge badge-premium">Premium</span></td>
-                                        <td>
-                                            <button class="btn-icon" title="Ver perfil">
-                                                <i class="fas fa-user"></i>
-                                            </button>
-                                        </td>
-                                    </tr>
-                                    <tr>
-                                        <td>
-                                            <div class="user-info">
-                                                <img src="images/aluno2.jpg" alt="Aluno">
-                                                <span>Roberto Lima</span>
-                                            </div>
-                                        </td>
-                                        <td>14/01/2025</td>
-                                        <td>Violão</td>
-                                        <td><span class="badge badge-basico">Básico</span></td>
-                                        <td>
-                                            <button class="btn-icon" title="Ver perfil">
-                                                <i class="fas fa-user"></i>
-                                            </button>
-                                        </td>
-                                    </tr>
-                                </tbody>
-                            </table>
-                        </div>
-                    </div>
-                </section>
+                    </section>
 
                 <!-- Ações Rápidas -->
                 <section class="quick-actions">
                     <h3>Ações Rápidas</h3>
                     <div class="actions-grid">
-                        <button class="action-card" onclick="abrirModalAgendamento()">
-                            <i class="fas fa-plus-circle"></i>
+                        <a class="action-card" href="gerenciamento.html">
+                            <i class="fas fa-plus-circle" aria-hidden="true"></i>
                             <span>Nova Aula</span>
-                        </button>
-                        <button class="action-card" onclick="abrirModalAluno()">
-                            <i class="fas fa-user-plus"></i>
+                        </a>
+                        <a class="action-card" href="gerenciamento.html#alunos">
+                            <i class="fas fa-user-plus" aria-hidden="true"></i>
                             <span>Novo Aluno</span>
-                        </button>
-                        <button class="action-card" onclick="window.location.href='#relatorios'">
-                            <i class="fas fa-file-download"></i>
-                            <span>Gerar Relatório</span>
-                        </button>
-                        <button class="action-card" onclick="window.location.href='#financeiro'">
-                            <i class="fas fa-receipt"></i>
-                            <span>Nova Cobrança</span>
-                        </button>
+                        </a>
+                        <a class="action-card" href="#matriculas">
+                            <i class="fas fa-id-card" aria-hidden="true"></i>
+                            <span>Nova Matrícula</span>
+                        </a>
+                        <a class="action-card" href="#relatorios">
+                            <i class="fas fa-chart-line" aria-hidden="true"></i>
+                            <span>Indicadores</span>
+                        </a>
                     </div>
                 </section>
+
+                <section class="painel-section" id="alunos"><h3><i class="fas fa-users" aria-hidden="true"></i> Alunos</h3><div class="painel-corpo" id="alunos-corpo" aria-live="polite"></div></section>
+                <section class="painel-section" id="professores"><h3><i class="fas fa-chalkboard-teacher" aria-hidden="true"></i> Professores</h3><div class="painel-corpo" id="professores-corpo" aria-live="polite"></div></section>
+                <section class="painel-section" id="matriculas"><h3><i class="fas fa-id-card" aria-hidden="true"></i> Matrículas</h3><div class="painel-corpo" id="matriculas-corpo" aria-live="polite"></div></section>
+                <section class="painel-section" id="relatorios"><h3><i class="fas fa-chart-line" aria-hidden="true"></i> Indicadores e relatórios</h3><div class="painel-corpo" id="relatorios-corpo" aria-live="polite"></div></section>
+                <section class="painel-section" id="auditoria"><h3><i class="fas fa-shield-alt" aria-hidden="true"></i> Auditoria de operações</h3><div class="painel-corpo" id="auditoria-corpo" aria-live="polite"></div></section>
             </main>
         </div>
     </div>
@@ -1254,14 +1009,6 @@
             sidebar.style.transform = sidebar.style.transform === 'translateX(-100%)' ? 'translateX(0)' : 'translateX(-100%)';
         }
 
-        // Modal functions (placeholder)
-        function abrirModalAgendamento() {
-            alert('Abrir modal de nova aula');
-        }
-
-        function abrirModalAluno() {
-            alert('Abrir modal de novo aluno');
-        }
 
         // User menu toggle
         document.querySelector('.user-menu')?.addEventListener('click', function() {
@@ -1284,6 +1031,7 @@
     </script>
     <script src="js/api.js"></script>
     <script src="js/ui.js"></script>
+    <script src="js/painel.js"></script>
     <script src="js/dashboard-admin.js"></script>
 </body>
 </html>

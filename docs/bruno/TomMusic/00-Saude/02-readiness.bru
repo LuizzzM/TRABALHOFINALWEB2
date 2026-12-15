@@ -1,0 +1,17 @@
+meta {
+  name: Health (readiness - consulta o banco)
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{baseUrl}}/api/health/ready
+  body: none
+  auth: none
+}
+
+assert {
+  res.status: eq 200
+  res.body.status: eq ready
+}
+

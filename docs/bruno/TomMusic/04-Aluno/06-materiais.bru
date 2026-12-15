@@ -1,0 +1,20 @@
+meta {
+  name: Materiais dos meus instrumentos
+  type: http
+  seq: 6
+}
+
+get {
+  url: {{baseUrl}}/api/materials
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{alunoToken}}
+}
+
+assert {
+  res.status: eq 200
+}
+

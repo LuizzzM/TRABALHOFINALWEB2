@@ -1,0 +1,31 @@
+meta {
+  name: Registrar evolucao do aluno
+  type: http
+  seq: 5
+}
+
+post {
+  url: {{baseUrl}}/api/progress
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{professorToken}}
+}
+
+body:json {
+  {
+    "studentId": {{alunoId}},
+    "instrumentId": {{instrumentId}},
+    "content": "Troca de acordes com metronomo",
+    "feedback": "Boa evolucao",
+    "rating": 4,
+    "recommendedActivities": "Treinar 10 minutos por dia"
+  }
+}
+
+assert {
+  res.status: eq 201
+}
+

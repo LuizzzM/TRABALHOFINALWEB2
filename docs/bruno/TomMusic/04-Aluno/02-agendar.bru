@@ -1,0 +1,33 @@
+meta {
+  name: Agendar aula
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{baseUrl}}/api/lessons
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{alunoToken}}
+}
+
+body:json {
+  {
+    "instrumentId": {{instrumentId}},
+    "teacherId": {{professorId}},
+    "date": "{{lessonDate}}",
+    "time": "14:00"
+  }
+}
+
+assert {
+  res.status: eq 201
+}
+
+script:post-response {
+  if (res.status === 201) bru.setEnvVar("lessonId", res.body.id);
+}
+

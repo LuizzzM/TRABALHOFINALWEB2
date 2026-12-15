@@ -11,13 +11,19 @@
     "db:generate": "prisma generate",
     "db:push": "prisma db push",
     "db:seed": "node backend/prisma/seed.js",
-    "build": "prisma generate"
+    "build": "prisma generate",
+    "test:integration": "vitest run --root backend -c vitest.integration.config.js",
+    "db:migrate": "prisma migrate deploy",
+    "lint": "eslint .",
+    "format": "prettier --write \"backend/**/*.js\" \"api/**/*.js\" eslint.config.js",
+    "format:check": "prettier --check \"backend/**/*.js\" \"api/**/*.js\" eslint.config.js",
+    "test:coverage": "vitest run --root backend --coverage"
   },
   "prisma": {
     "schema": "backend/prisma/schema.prisma"
   },
   "engines": {
-    "node": ">=18"
+    "node": ">=22.12"
   },
   "license": "MIT",
   "dependencies": {
@@ -31,11 +37,19 @@
     "helmet": "^8.3.0",
     "jsonwebtoken": "^9.0.3",
     "multer": "^2.5.0",
-    "npm": "^12.2.3",
+    "pino": "^9.14.0",
+    "pino-http": "^10.5.0",
     "swagger-ui-express": "^5.0.1",
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@vitest/coverage-v8": "^5.0.5",
+    "eslint": "^10.16.0",
+    "eslint-config-prettier": "^10.1.9",
+    "globals": "^17.15.0",
+    "jsdom": "^31.0.1",
+    "prettier": "^3.10.1",
     "prisma": "^6.19.3",
     "supertest": "^7.3.1",
     "vitest": "^5.0.5"

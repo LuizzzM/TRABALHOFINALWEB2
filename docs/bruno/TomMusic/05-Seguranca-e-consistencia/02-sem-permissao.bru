@@ -1,0 +1,20 @@
+meta {
+  name: Aluno lista usuarios (403)
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{baseUrl}}/api/users
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{alunoToken}}
+}
+
+assert {
+  res.status: eq 403
+}
+

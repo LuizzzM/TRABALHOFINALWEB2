@@ -1,17 +1,21 @@
 # Deploy no Render (Blueprint). O banco PostgreSQL fica no Neon (DATABASE_URL).
+# Migrations são aplicadas com `migrate deploy` (versionadas, não destrutivas).
+# O seed NÃO roda a cada deploy: execute manualmente `npm run db:seed` quando necessário.
 services:
   - type: web
     name: tom-music
     runtime: node
-       buildCommand: npm ci && npx prisma generate && npx prisma db push && npm run db:seed
-    startCommand: npm start
-    buildCommand: npm ci && npx prisma generate && npx prisma db push && node prisma/seed.js
+    buildCommand: npm ci && npx prisma generate && npx prisma migrate deploy
     startCommand: npm start
     healthCheckPath: /api/health
     envVars:
       - key: NODE_ENV
         value: production
+      - key: NODE_VERSION
+        value: 22
       - key: DATABASE_URL
         sync: false
       - key: JWT_SECRET
         generateValue: true
+      - key: CORS_ORIGIN
+        sync: false

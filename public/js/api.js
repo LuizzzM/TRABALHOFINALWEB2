@@ -31,6 +31,13 @@ async function apiRequest(path, { method = 'GET', body } = {}) {
         throw new Error('Não foi possível conectar ao servidor');
     }
     const data = res.status === 204 ? null : await res.json().catch(() => ({}));
+    // Sessão expirada/inválida no meio do uso: limpa o token e volta ao login.
+    // (O próprio login responde 401 para senha errada e não deve redirecionar.)
+    if (res.status === 401 && token && path !== '/auth/login') {
+        clearSession();
+        location.replace('login.html');
+        throw Object.assign(new Error('Sessão expirada. Faça login novamente.'), { status: 401 });
+    }
     if (!res.ok) {
         const detail = data?.details?.[0]?.message;
         const err = new Error(detail || data?.error || 'Erro na requisição');

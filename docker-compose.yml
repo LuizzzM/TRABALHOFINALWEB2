@@ -1,0 +1,44 @@
+# Ambiente local completo: aplicação + PostgreSQL (com volume e health checks).
+#   1) cp .env.docker.example .env      (e ajuste os valores)
+#   2) docker compose up --build
+#   3) (opcional) dados de demonstração: docker compose run --rm app npm run db:seed
+# Para desenvolver sem Docker, use `npm run dev` (veja o README).
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: tommusic
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?defina POSTGRES_PASSWORD no .env}
+      POSTGRES_DB: tommusic
+    volumes:
+      - tommusic-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U tommusic -d tommusic"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    ports:
+      - "127.0.0.1:5432:5432"
+
+  app:
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      NODE_ENV: ${APP_ENV:-development}
+      DATABASE_URL: postgresql://tommusic:${POSTGRES_PASSWORD}@db:5432/tommusic
+      JWT_SECRET: ${JWT_SECRET:?defina JWT_SECRET no .env (mínimo 32 caracteres)}
+      CORS_ORIGIN: ${CORS_ORIGIN:-*}
+      SCHOOL_TIMEZONE: ${SCHOOL_TIMEZONE:-America/Sao_Paulo}
+      PORT: 3000
+    ports:
+      - "3000:3000"
+    volumes:
+      - tommusic-uploads:/app/backend/uploads
+    # Só no ambiente local: aplica as migrations versionadas antes de iniciar.
+    command: ["sh", "-c", "npx prisma migrate deploy && node backend/src/server.js"]
+
+volumes:
+  tommusic-data:
+  tommusic-uploads:

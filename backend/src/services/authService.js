@@ -22,7 +22,7 @@ export function createAuthService({ userRepository, jwtSecret, jwtExpiresIn }) {
       const user = await userRepository.findByEmail(email);
       const valid = user && (await bcrypt.compare(password, user.passwordHash));
       // Mesma mensagem para e-mail inexistente e senha errada (evita enumerar usuários).
-      if (!valid) throw unauthorized('E-mail ou senha incorretos');
+      if (!valid || user.active === false) throw unauthorized('E-mail ou senha incorretos');
       if (userType && TAB_TO_ROLE[userType] !== user.role) {
         throw unauthorized('Este usuário não pertence ao perfil selecionado');
       }

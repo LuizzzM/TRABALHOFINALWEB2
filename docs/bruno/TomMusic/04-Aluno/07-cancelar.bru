@@ -1,0 +1,27 @@
+meta {
+  name: Cancelar a aula agendada
+  type: http
+  seq: 7
+}
+
+patch {
+  url: {{baseUrl}}/api/lessons/{{lessonId}}
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{alunoToken}}
+}
+
+body:json {
+  {
+    "status": "CANCELADA"
+  }
+}
+
+assert {
+  res.status: eq 200
+  res.body.status: eq CANCELADA
+}
+

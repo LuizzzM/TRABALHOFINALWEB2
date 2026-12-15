@@ -1,0 +1,20 @@
+meta {
+  name: Minhas aulas (paginado)
+  type: http
+  seq: 4
+}
+
+get {
+  url: {{baseUrl}}/api/lessons?page=1&limit=10&sortBy=date&sortOrder=desc
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{professorToken}}
+}
+
+assert {
+  res.status: eq 200
+}
+

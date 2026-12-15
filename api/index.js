@@ -1,15 +1,12 @@
-// TEMPORÁRIO (diagnóstico): se o app não iniciar, devolve o erro em JSON em vez de 500 em branco.
+// Entrada serverless da Vercel. Se o app falhar ao iniciar, o erro real vai só para os logs
+// do servidor; o cliente recebe uma resposta genérica (sem stack trace nem mensagens internas).
 let handler;
 try {
   handler = (await import('../backend/src/server.js')).default;
 } catch (error) {
-  console.error('ERRO AO INICIAR A API:', error);
+  console.error('Falha ao iniciar a API:', error);
   handler = (_req, res) => {
-    res.status(500).json({
-      error: 'A API não iniciou',
-      message: String(error?.message),
-      stack: String(error?.stack).split('\n').slice(0, 8),
-    });
+    res.status(503).json({ error: 'Serviço temporariamente indisponível' });
   };
 }
 
