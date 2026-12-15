@@ -1,0 +1,29 @@
+meta {
+  name: Agendar no passado (422)
+  type: http
+  seq: 6
+}
+
+post {
+  url: {{baseUrl}}/api/lessons
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{alunoToken}}
+}
+
+body:json {
+  {
+    "instrumentId": {{instrumentId}},
+    "teacherId": {{professorId}},
+    "date": "2020-01-06",
+    "time": "10:00"
+  }
+}
+
+assert {
+  res.status: eq 422
+}
+

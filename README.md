@@ -1,180 +1,213 @@
-# 🎵 Tom Music — Back-End
+# 🎵 Tom Music
 
-API REST de um sistema web para escola de música: cadastro e autenticação de usuários (aluno, professor e administrador), catálogo de instrumentos e agendamento de aulas.
+**Plataforma integrada de gestão acadêmica e acompanhamento pedagógico para escolas de música.**
 
-Trabalho final da disciplina **Desenvolvimento Web II** — IFNMG, Campus Salinas.
+Trabalho final da disciplina **Desenvolvimento Web II** — Sistemas de Informação, IFNMG (Campus Salinas).
+Back-end em Node.js/Express com PostgreSQL e Prisma, documentado em Swagger, com front-end em HTML/CSS/JavaScript puro servido pelo mesmo domínio.
 
-**Equipe:** [Helberth Renan & Lucas Luidy]
-**Deploy:** [URL pública da API] · **Documentação (Swagger):** `[URL]/api/docs`
+- **Swagger (documentação interativa):** `/api/docs`
+- **Health check:** `/api/health` (liveness) e `/api/health/ready` (readiness, consulta o banco)
+- **Requisitos e evidências:** [docs/MATRIZ_REQUISITOS.md](docs/MATRIZ_REQUISITOS.md)
+
+> Links de deploy e credenciais de demonstração **não estão neste repositório** (ver [Deploy](#29-deploy) e [Seed](#21-seed)).
 
 ---
 
-## Sumário
+## 1. Problema, objetivo e justificativa
 
-1. [Tecnologias](#tecnologias)
-2. [Requisitos atendidos](#requisitos-atendidos)
-3. [Modelo de dados](#modelo-de-dados)
-4. [Arquitetura](#arquitetura)
-5. [Endpoints](#endpoints)
-6. [Como rodar localmente](#como-rodar-localmente)
-7. [Variáveis de ambiente](#variáveis-de-ambiente)
-8. [Testes](#testes)
-9. [Deploy](#deploy)
-10. [Usuários de demonstração](#usuários-de-demonstração)
-11. [Fluxo de colaboração](#fluxo-de-colaboração)
+Escolas de música pequenas costumam controlar agenda, matrículas e evolução dos alunos em planilhas e mensagens. Isso gera **conflitos de horário**, aulas marcadas fora da disponibilidade do professor, **falta de histórico** e nenhum indicador de frequência.
 
-## Tecnologias
+**Objetivo geral:** oferecer uma API e um painel web que centralizem agenda, matrículas e acompanhamento pedagógico, com regras de negócio garantidas pelo servidor e pelo banco.
 
-Node.js 18+ · Express · Prisma ORM · PostgreSQL (Neon) · JWT + bcrypt · Zod · Multer · Swagger UI · Vitest + Supertest · GitHub Actions
+**Objetivos específicos**
+- Impedir duas aulas no mesmo horário para o mesmo professor ou aluno, inclusive sob concorrência (índice único parcial no PostgreSQL).
+- Controlar o ciclo de vida da aula por uma máquina de estados explícita.
+- Permitir que cada professor defina a própria disponibilidade.
+- Registrar matrículas e a evolução musical do aluno, preservando o histórico.
+- Exibir indicadores calculados com dados reais (sem números inventados).
 
-## Requisitos atendidos
+> Este projeto é acadêmico: não há pesquisa de mercado nem usuários reais medidos. Os benefícios descritos são os que a implementação garante tecnicamente.
 
-| Requisito | Como foi atendido |
+## 2. Funcionalidades
+
+| Área | O que faz |
 |---|---|
-| Colaboração via Pull Requests | Template de PR em `.github/` e CI no GitHub Actions |
-| Banco de dados (3+ entidades, 1:N) | `User`, `Instrument` e `Lesson`, com relações 1:N |
-| Arquitetura em camadas | Rotas → middlewares → controllers → services → repositories |
-| Testes automatizados | 47 testes com Vitest e Supertest, repositórios em memória |
-| Validação e tratamento de erros | Schemas Zod, classe `AppError` e `errorHandler` central |
-| Upload de arquivos | Avatar do usuário (JPG, PNG ou WEBP, até 2 MB) |
-| Documentação | Este README e Swagger em `/api/docs` |
-| Autenticação | JWT, senhas com bcrypt e permissões por perfil |
-| Deploy público | [Render ou Vercel] com banco no Neon |
+| Autenticação | Cadastro público de aluno, login com JWT, sessão expirada tratada no front |
+| Usuários | CRUD por perfil, avatar (JPG/PNG/WEBP, conteúdo validado), desativação em vez de exclusão quando há histórico |
+| Instrumentos | CRUD (escrita só ADMIN) |
+| Aulas | Agendamento sem conflitos, reagendamento, estados AGENDADA/CONCLUIDA/CANCELADA/FALTA, horários livres |
+| Disponibilidade | Janelas semanais ou por data, bloqueios, ativação/desativação, tratamento de sobreposição |
+| Matrículas | Aluno + professor + instrumento; ATIVA ↔ SUSPENSA → ENCERRADA; histórico |
+| Evolução pedagógica | Registro por aula concluída: conteúdo, habilidades, dificuldades, feedback, nota 1–5, atividades |
+| Dashboard | Indicadores por perfil, com fórmulas devolvidas na resposta |
+| Materiais | Links https de partituras, exercícios e referências por instrumento ou aula |
+| Auditoria | Registro somente leitura de operações sensíveis (ADMIN) |
+| Operação | Paginação/filtros/ordenação, logs estruturados, health/readiness |
 
-## Modelo de dados
+## 3. Perfis de acesso
 
-- **User** — nome, e-mail (único), senha (hash), telefone, perfil (`ALUNO`, `PROFESSOR`, `ADMIN`), avatar.
-- **Instrument** — nome (único), descrição.
-- **Lesson** — data, horário, status (`AGENDADA`, `CONCLUIDA`, `CANCELADA`), observações.
+| Perfil | Pode |
+|---|---|
+| **ALUNO** | Ver/cancelar as próprias aulas, agendar, ver matrículas, evolução, materiais e indicadores próprios |
+| **PROFESSOR** | Gerir aulas vinculadas (concluir, falta, cancelar), definir disponibilidade, registrar evolução, cadastrar materiais, ver alunos vinculados |
+| **ADMIN** | Tudo administrativo: usuários, instrumentos, matrículas, indicadores gerais, auditoria — sujeito às mesmas regras de integridade |
 
-Relações (1:N):
-- um **User** (aluno) possui várias **Lesson**;
-- um **User** (professor) possui várias **Lesson**;
-- um **Instrument** possui várias **Lesson**.
+## 4. Tecnologias
 
-O esquema completo está em `backend/prisma/schema.prisma`.
+Node.js 22 · Express 4 · PostgreSQL 16 · Prisma 6 · Zod 4 · JWT (jsonwebtoken) · bcryptjs · Helmet · CORS · express-rate-limit · Multer · Pino/pino-http · Swagger UI · Vitest 5 · Supertest · jsdom · ESLint · Prettier · GitHub Actions · Vercel (+ Blob) · Render · Docker Compose (opcional).
 
-## Arquitetura
+## 5. Arquitetura
 
 ```
-backend/
-├── prisma/            # schema, migrations e seed
-├── src/
-│   ├── routes/        # definição das rotas
-│   ├── middlewares/   # autenticação, validação, upload e erros
-│   ├── controllers/   # entrada e saída HTTP
-│   ├── services/      # regras de negócio
-│   ├── repositories/  # acesso a dados (Prisma)
-│   ├── validators/    # schemas Zod
-│   ├── docs/          # especificação OpenAPI
-│   └── utils/         # AppError, helpers
-└── tests/             # testes automatizados
+Rotas → Middlewares/validação (Zod) → Controllers → Services → Repositories → Prisma → PostgreSQL
 ```
 
-Os repositórios são injetados em `createApp`: em produção usam o Prisma, e nos testes usam implementações em memória, o que deixa a suíte rápida e sem dependência de banco.
+As dependências são **injetadas** em `createApp`. Em produção os repositórios usam Prisma; nos testes, repositórios **em memória** com a mesma interface (testes rápidos e determinísticos). Detalhes e diagramas: [docs/ARQUITETURA.md](docs/ARQUITETURA.md).
 
-Regras de negócio principais:
-- horários fixos de 08:00 a 18:00;
-- não é possível agendar no passado nem em horário já ocupado pelo professor (`409`);
-- aluno só pode cancelar a aula ou editar observações;
-- apenas administradores criam instrumentos e removem usuários ou aulas.
+## 6. Estrutura de diretórios
 
-## Endpoints
+```
+├── api/index.js              entrada serverless (Vercel)
+├── backend/
+│   ├── prisma/               schema, migrations versionadas, seed
+│   ├── src/                  config, controllers, services, repositories, routes, middlewares, validators, utils, docs
+│   └── tests/                unitários/API (memória), frontend (jsdom), integration (PostgreSQL real)
+├── public/                   front-end (HTML/CSS/JS puro)
+├── docs/                     modelo conceitual, arquitetura, requisitos, apresentação, coleção Bruno
+├── Dockerfile · docker-compose.yml · render.yaml · vercel.json
+└── .github/workflows/ci.yml
+```
 
-Todos os caminhos começam com `/api`. A documentação interativa fica em `/api/docs`.
+## 7. Modelo conceitual
 
-| Método | Rota | Acesso |
-|---|---|---|
-| GET | `/health` | Público |
-| POST | `/auth/register` · `/auth/login` | Público |
-| GET | `/auth/me` | Autenticado |
-| GET | `/instruments` · `/instruments/:id` | Público |
-| POST · PATCH · DELETE | `/instruments` · `/instruments/:id` | Admin |
-| GET | `/users/teachers` | Autenticado |
-| GET | `/users` | Admin e professor |
-| POST · DELETE | `/users` · `/users/:id` | Admin |
-| GET · PATCH | `/users/:id` | Autenticado (regras de permissão no service) |
-| POST | `/users/:id/avatar` | O próprio usuário ou admin |
-| GET | `/lessons` · `/lessons/:id` · `/lessons/availability` | Autenticado |
-| POST · PATCH | `/lessons` · `/lessons/:id` | Autenticado (regras por perfil) |
-| DELETE | `/lessons/:id` | Admin |
+Entidades: **Usuário** (aluno, professor, admin), **Instrumento**, **Aula**, **Matrícula**, **Disponibilidade**, **Evolução do aluno**, **Material**, **Auditoria**. Diagrama e decisões: [docs/MODELO_CONCEITUAL.md](docs/MODELO_CONCEITUAL.md) (Mermaid) e [docs/modelo-conceitual.svg](docs/modelo-conceitual.svg).
 
-Rotas protegidas exigem o cabeçalho `Authorization: Bearer <token>`.
+## 8. Regras de negócio
 
-Códigos de erro usados: `400` dados inválidos, `401` não autenticado, `403` sem permissão, `404` não encontrado, `409` conflito de horário ou estado, `422` regra de negócio violada.
+**Aulas**
+- Professor e aluno não podem ter duas aulas `AGENDADA` no mesmo dia/hora (409). Garantido por **índices únicos parciais** no banco, não só por consulta prévia.
+- Horário comparado no **fuso da escola** (`SCHOOL_TIMEZONE`, padrão `America/Sao_Paulo`), nunca em UTC.
+- Só agenda dentro da disponibilidade do professor; sem janelas cadastradas vale a grade padrão 08:00–18:00 (compatibilidade).
+- Usuário desativado não agenda.
+- Aluno **com matrícula** só agenda com o professor e instrumento de uma matrícula ATIVA; aluno **sem nenhuma matrícula** (cadastros anteriores) agenda normalmente.
 
-## Como rodar localmente
+**Máquina de estados**
 
-Pré-requisitos: Node.js 18 ou superior e um banco PostgreSQL (por exemplo, no [Neon](https://neon.tech)).
+| Atual | Novo | Perfil | Condição |
+|---|---|---|---|
+| AGENDADA | CONCLUIDA | professor da aula, ADMIN | o horário da aula já começou (senão 422) |
+| AGENDADA | FALTA | professor da aula, ADMIN | o horário da aula já começou (senão 422) |
+| AGENDADA | CANCELADA | aluno da aula, professor da aula, ADMIN | sempre |
+| CONCLUIDA / CANCELADA / FALTA | qualquer | — | estados finais (409), valem também para ADMIN |
+
+`SOLICITADA` não foi criado: o agendamento direto continua como padrão.
+
+**Usuários:** ninguém altera o próprio perfil; não se rebaixa/exclui o último ADMIN; não se troca o perfil de quem tem aulas, matrículas ou registros; excluir quem tem histórico **desativa** (200) e preserva tudo (FKs `RESTRICT`).
+
+**Indicadores**
+- Taxa de presença = concluídas ÷ (concluídas + faltas) × 100
+- Taxa de cancelamento = canceladas ÷ total de aulas × 100
+- Sem dados → `null` (nunca NaN).
+
+## 9. Instalação
+
+Pré-requisitos: **Node.js ≥ 22.12** e um PostgreSQL (local ou Neon).
 
 ```bash
-git clone [URL do repositório]
-cd [pasta do projeto]
-npm install
-
-cp backend/.env.example .env     # preencha DATABASE_URL e JWT_SECRET
+npm ci
+cp backend/.env.example .env      # edite com os seus valores
 npm run db:generate
-npm run db:push                  # cria as tabelas
-npm run db:seed                  # cria usuários e instrumentos de exemplo
-npm start                        # http://localhost:3000
+npm run db:migrate
+npm run db:seed                   # opcional: dados de demonstração
+npm run dev                       # http://localhost:3000
 ```
 
-Swagger: http://localhost:3000/api/docs
+## 10. Variáveis de ambiente
 
-Scripts disponíveis: `start`, `dev` (com `--watch`), `test`, `db:generate`, `db:push`, `db:seed`.
+Veja `backend/.env.example`. Principais: `DATABASE_URL`, `JWT_SECRET` (≥ 32 caracteres), `CORS_ORIGIN`, `SCHOOL_TIMEZONE`, `BLOB_READ_WRITE_TOKEN`, `LOG_LEVEL`. Em produção a aplicação **não sobe** sem `JWT_SECRET` e `DATABASE_URL`. O `.env` está no `.gitignore`.
 
-## Variáveis de ambiente
-
-| Variável | Descrição | Padrão |
-|---|---|---|
-| `DATABASE_URL` | String de conexão PostgreSQL | obrigatória |
-| `JWT_SECRET` | Segredo de assinatura do token | obrigatória em produção |
-| `JWT_EXPIRES_IN` | Validade do token | `1d` |
-| `PORT` | Porta do servidor | `3000` |
-| `CORS_ORIGIN` | Origens permitidas, separadas por vírgula | `*` |
-| `UPLOAD_DIR` | Pasta dos uploads | `backend/uploads` |
-| `BLOB_READ_WRITE_TOKEN` | Opcional: guarda avatares no Vercel Blob | — |
-
-> Nunca envie o arquivo `.env` ao repositório.
-
-## Testes
+## 11. Docker (opcional)
 
 ```bash
-npm test
+cp .env.docker.example .env       # defina POSTGRES_PASSWORD e JWT_SECRET
+docker compose up --build         # app + PostgreSQL (volume e health checks)
+docker compose run --rm app npm run db:seed
+```
+> A configuração Docker foi escrita e revisada, mas **não foi executada** no ambiente em que o projeto foi desenvolvido (sem Docker disponível). Teste com `docker compose config` e `docker compose up` antes de depender dela.
+
+## 12. Banco de dados, migrations e seed
+
+- Migrations versionadas em `backend/prisma/migrations/` (4). **Produção: `npm run db:migrate` (`prisma migrate deploy`)**; nunca `db push` nem `migrate reset`.
+- Há constraints que o Prisma não representa no schema (índices únicos parciais, `CHECK`); estão nas migrations SQL.
+- Banco já criado com `db push`? Veja o *baseline* em [docs/GUIA_DE_USO.md](docs/GUIA_DE_USO.md).
+
+### 21. Seed
+`npm run db:seed` é **idempotente**. Sem `SEED_PASSWORD`, gera uma senha aleatória e a mostra **uma vez**. Cria instrumentos, 3 contas (ADMIN, PROFESSOR, ALUNO) e dados `[DEMO]`: aulas em todos os estados, matrículas, disponibilidade, evolução e materiais. Em produção exige `SEED_ALLOW_PRODUCTION=true` e `SEED_PASSWORD`. Nenhuma senha fica no código.
+
+## 13. Autenticação e API
+
+`POST /api/auth/login` → `{ token, user }`. Envie `Authorization: Bearer <token>`. No Swagger use **Authorize**. O papel vem do banco a cada requisição (token forjado com outro papel não eleva privilégio).
+
+```bash
+curl -X POST $BASE/api/auth/login -H 'Content-Type: application/json' \
+  -d '{"email":"admin@tommusic.com","password":"<sua senha>"}'
+curl $BASE/api/dashboard/summary -H "Authorization: Bearer $TOKEN"
+curl "$BASE/api/users?role=ALUNO&page=1&limit=10&sortBy=name" -H "Authorization: Bearer $TOKEN"
 ```
 
-São 47 testes cobrindo autenticação, instrumentos, aulas, permissões de usuário, upload de avatar e segurança básica. O GitHub Actions executa a suíte em cada Pull Request e em cada push na `main`.
+Paginação: com `page`/`limit` a resposta é `{ data, pagination }`; sem eles continua um array (contrato original). Limite máximo 100.
+Coleção Bruno: `docs/bruno/TomMusic` (ambientes Local e Publicado; senhas em variáveis secretas).
 
-## Deploy
+## 14. Testes e cobertura
 
-### Render (somente a API)
+```bash
+npm test                    # API (repositórios em memória) + front-end (jsdom)
+npm run test:coverage       # relatório em coverage/
+DATABASE_URL_TEST=postgresql://.../tommusic_test npm run test:integration
+npm run lint && npm run format:check
+```
 
-1. Crie um banco no Neon e copie a `DATABASE_URL`.
-2. No Render, escolha **New → Blueprint** e aponte para o repositório (usa o `render.yaml`).
-3. Informe `DATABASE_URL` quando solicitado. O `JWT_SECRET` é gerado automaticamente.
-4. Para servir apenas a API, adicione a variável `FRONTEND_DIR=/inexistente`.
-5. Teste `https://<seu-servico>.onrender.com/api/health` e `/api/docs`.
+Resultados verificados (pasta limpa, `npm ci`):
 
-No plano gratuito o serviço "dorme" após inatividade: abra o `/api/health` alguns minutos antes de apresentar. Arquivos enviados ficam em disco efêmero e são perdidos a cada novo deploy.
+| Verificação | Resultado |
+|---|---|
+| Testes automatizados | **184 aprovados** em 18 arquivos (eram 47 em 6) |
+| Testes com PostgreSQL real | **17 aprovados** em 2 arquivos |
+| Cobertura (`src/`, exceto `server.js` e repositories Prisma) | **95,27 %** instruções · **89,48 %** ramos · **95,55 %** funções · **97,53 %** linhas |
+| ESLint / Prettier | sem erros |
 
-## Usuários de demonstração
+Os repositories Prisma e o SQL do dashboard **não** entram nesse percentual; são validados pelos testes de integração (corrida de 10 requisições simultâneas, índices únicos, FKs, CHECKs, migrations em banco vazio e populado). Os testes de integração **apagam o schema** do banco informado e só rodam se o nome do banco contiver `test`.
 
-Criados pelo seed (`npm run db:seed`):
+## 15. Segurança
 
-| Perfil | E-mail | Senha |
-|---|---|---|
-| Administrador | admin@tommusic.com | admin123 |
-| Professor | professor@tommusic.com | prof123 |
-| Aluno | joao@email.com | 123456 |
+JWT HS256 com expiração e papel lido do banco; bcrypt; validação Zod em toda entrada (campos desconhecidos descartados: sem *mass assignment*); controle por perfil **e** por propriedade do recurso; filtros nunca ampliam o acesso; CSP restritiva (Express e `vercel.json` idênticas, com teste), Helmet, CORS restrito em produção; rate limit (login/cadastro e geral); erros internos sem stack trace; logs sem token/senha; upload com validação por assinatura do arquivo; auditoria imutável pela API. Análise completa, rotação de credenciais e `npm audit`: [docs/SEGURANCA.md](docs/SEGURANCA.md).
 
-Use apenas em demonstração. Troque ou remova essas contas em um ambiente real.
+## 16. CI/CD
 
-## Fluxo de colaboração
+`.github/workflows/ci.yml`: Node 22, `npm ci`, Prisma generate, lint, formatação, migrations em PostgreSQL de serviço, testes + cobertura, testes de integração, build e resumo de cobertura. **Não foi executado no GitHub** neste ambiente (não há acesso); foi validado localmente comando a comando.
 
-- Branch `main` protegida; todo trabalho em branches próprias.
-- Mudanças entram por Pull Request, com o template em `.github/pull_request_template.md`.
-- O PR só é aprovado com testes passando e revisão de pelo menos um colega.
+## 17. Deploy
 
-## Licença
+Estratégia principal: **Vercel** (front estático na CDN + `api/index.js` serverless) com **Neon** (PostgreSQL) e **Vercel Blob** (avatares). Alternativa: Render (`render.yaml`) ou Docker.
 
-MIT
+1. Configure na Vercel: `DATABASE_URL`, `JWT_SECRET`, `CORS_ORIGIN`, `BLOB_READ_WRITE_TOKEN`, `SCHOOL_TIMEZONE`.
+2. Aplique as migrations **da sua máquina** (`npm run db:migrate`) — nunca no build.
+3. Teste `/api/health/ready`, `/api/docs`, login e um agendamento.
+
+Passo a passo completo e checklist: [docs/GUIA_DE_USO.md](docs/GUIA_DE_USO.md). **Nada foi publicado a partir deste ambiente.**
+
+## 18. Matriz de requisitos
+
+[docs/MATRIZ_REQUISITOS.md](docs/MATRIZ_REQUISITOS.md) — a proposta oficial (Notion) estava inacessível; os requisitos listados são provisórios, derivados dos critérios informados.
+
+## 19. Desafios enfrentados
+
+Condição de corrida nos agendamentos (resolvida no banco), fuso horário (UTC × horário da escola), preservar o histórico ao excluir usuários, compatibilidade com dados e contratos anteriores (paginação opcional, regra de matrícula só para quem já tem matrícula) e retirada de dados simulados do front.
+
+## 20. Trabalhos futuros
+
+Recuperação de senha por e-mail, módulo financeiro, notificações por e-mail/WhatsApp, durações de aula variáveis (exigiria proteção por intervalo), upload de partituras com varredura de arquivos, *refresh token* e cookies HttpOnly, testes visuais em navegador real (Playwright).
+
+## 22. Autoria e licença
+
+Autor: Helberth Renan Gomes de Sousa — Sistemas de Informação, IFNMG Campus Salinas. Licença: ver [LICENSE](LICENSE).

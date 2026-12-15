@@ -1,0 +1,28 @@
+meta {
+  name: Cadastrar janela (domingo 06:00-07:00)
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{baseUrl}}/api/availability
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{professorToken}}
+}
+
+body:json {
+  {
+    "weekday": 0,
+    "startTime": "06:00",
+    "endTime": "07:00"
+  }
+}
+
+assert {
+  res.status: in [201, 409]
+}
+

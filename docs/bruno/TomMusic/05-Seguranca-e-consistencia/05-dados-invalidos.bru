@@ -1,0 +1,29 @@
+meta {
+  name: Dados invalidos (400)
+  type: http
+  seq: 5
+}
+
+post {
+  url: {{baseUrl}}/api/lessons
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{alunoToken}}
+}
+
+body:json {
+  {
+    "instrumentId": "abc",
+    "teacherId": -1,
+    "date": "2030-13-45",
+    "time": "25:99"
+  }
+}
+
+assert {
+  res.status: eq 400
+}
+

@@ -1,0 +1,9 @@
+{
+  "version": "1",
+  "name": "Tom Music API",
+  "type": "collection",
+  "ignore": [
+    "node_modules",
+    ".git"
+  ]
+}

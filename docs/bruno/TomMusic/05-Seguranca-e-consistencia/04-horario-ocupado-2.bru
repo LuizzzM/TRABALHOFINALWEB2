@@ -1,0 +1,32 @@
+meta {
+  name: Mesmo horario de novo (409 conflito)
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{baseUrl}}/api/lessons
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{alunoToken}}
+}
+
+body:json {
+  {
+    "instrumentId": {{instrumentId}},
+    "teacherId": {{professorId}},
+    "date": "{{lessonDate}}",
+    "time": "15:00"
+  }
+}
+
+assert {
+  res.status: eq 409
+}
+
+docs {
+  Conflito garantido por indice unico parcial no PostgreSQL (vale tambem para requisicoes simultaneas).
+}

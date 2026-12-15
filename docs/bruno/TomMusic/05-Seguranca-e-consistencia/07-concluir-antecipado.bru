@@ -1,0 +1,29 @@
+meta {
+  name: Concluir aula futura (422)
+  type: http
+  seq: 7
+}
+
+patch {
+  url: {{baseUrl}}/api/lessons/{{lessonId}}
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{professorToken}}
+}
+
+body:json {
+  {
+    "status": "CONCLUIDA"
+  }
+}
+
+assert {
+  res.status: eq 422
+}
+
+docs {
+  A aula ainda nao comecou: so e possivel concluir depois do horario.
+}

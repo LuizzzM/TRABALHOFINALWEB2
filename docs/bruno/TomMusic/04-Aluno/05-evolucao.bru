@@ -1,0 +1,20 @@
+meta {
+  name: Minha evolucao
+  type: http
+  seq: 5
+}
+
+get {
+  url: {{baseUrl}}/api/progress
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{alunoToken}}
+}
+
+assert {
+  res.status: eq 200
+}
+

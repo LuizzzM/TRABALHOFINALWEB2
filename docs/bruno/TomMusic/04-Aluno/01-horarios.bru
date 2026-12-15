@@ -1,0 +1,27 @@
+meta {
+  name: Horarios livres do professor
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/api/lessons/availability?teacherId={{professorId}}&date={{lessonDate}}
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{alunoToken}}
+}
+
+assert {
+  res.status: eq 200
+}
+
+script:pre-request {
+  const d = new Date();
+  d.setUTCDate(d.getUTCDate() + 7 + Math.floor(Math.random() * 60));
+  while ([0, 6].includes(d.getUTCDay())) d.setUTCDate(d.getUTCDate() + 1);
+  bru.setVar("lessonDate", d.toISOString().slice(0, 10));
+}
+

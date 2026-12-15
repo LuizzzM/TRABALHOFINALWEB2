@@ -11,6 +11,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
     <link rel="stylesheet" href="css/modern.css">
+    <link rel="stylesheet" href="css/painel.css">
 </head>
 <body class="user-dashboard">
     <header class="user-header">
@@ -23,13 +24,14 @@
                     <li><a href="mainUser.html" class="active"><i class="fas fa-home"></i> Minha Área</a></li>
                     <li><a href="#minhas-aulas"><i class="fas fa-calendar"></i> Minhas Aulas</a></li>
                     <li><a href="pacotes.html"><i class="fas fa-box"></i> Pacotes</a></li>
-                    <li><a href="#progresso"><i class="fas fa-chart-line"></i> Progresso</a></li>
+                    <li><a href="#progresso"><i class="fas fa-chart-line"></i> Evolução</a></li>
+                    <li><a href="#materiais"><i class="fas fa-book"></i> Materiais</a></li>
                     <li><a href="feed.html"><i class="fas fa-newspaper"></i> Feed</a></li>
                 </ul>
             </nav>
             <div class="user-menu">
                 <img src="images/user-avatar.png" alt="Usuário" class="user-avatar">
-                <span>Olá, João!</span>
+                <span id="aluno-nome">Olá!</span>
                 <button class="btn-logout" data-logout>
                     <i class="fas fa-sign-out-alt"></i> Sair
                 </button>
@@ -45,26 +47,13 @@
         <section class="welcome-banner">
             <div class="container">
                 <div class="welcome-content">
-                    <h1>Bem-vindo de volta, João! 🎵</h1>
-                    <p>Continue sua jornada musical. Você está no caminho certo!</p>
-                    <div class="streak-info">
-                        <i class="fas fa-fire"></i>
-                        <span>15 dias de prática consecutivos!</span>
-                    </div>
+                    <h1 id="aluno-boas-vindas">Bem-vindo(a)! 🎵</h1>
+                    <p>Acompanhe suas aulas, matrículas e a sua evolução musical.</p>
                 </div>
-                <div class="welcome-stats">
-                    <div class="stat">
-                        <h3>12</h3>
-                        <p>Aulas Completas</p>
-                    </div>
-                    <div class="stat">
-                        <h3>3h 45min</h3>
-                        <p>Tempo Total</p>
-                    </div>
-                    <div class="stat">
-                        <h3>85%</h3>
-                        <p>Frequência</p>
-                    </div>
+                <div class="welcome-stats" id="aluno-kpis" aria-live="polite">
+                    <div class="stat"><h3>—</h3><p>Aulas Concluídas</p></div>
+                    <div class="stat"><h3>—</h3><p>Faltas</p></div>
+                    <div class="stat"><h3>—</h3><p>Frequência</p></div>
                 </div>
             </div>
         </section>
@@ -76,195 +65,56 @@
                     <!-- Próxima Aula -->
                     <div class="dashboard-card next-class">
                         <div class="card-header">
-                            <h2><i class="fas fa-clock"></i> Próxima Aula</h2>
+                            <h2><i class="fas fa-clock" aria-hidden="true"></i> Próxima Aula</h2>
                         </div>
-                        <div class="card-content">
-                            <div class="class-info">
-                                <h3>Aula de Violão - Nível Intermediário</h3>
-                                <p><i class="fas fa-user-tie"></i>Prof. Anthony Guimarães </p>
-                                <p><i class="fas fa-calendar-alt"></i> Quinta-feira, 23/08/2025</p>
-                                <p><i class="fas fa-clock"></i> 15:00 - 16:00</p>
-                                <p><i class="fas fa-map-marker-alt"></i> Sala 3</p>
-                            </div>
-                            <div class="class-actions">
-                                <button class="btn-primary">
-                                    <i class="fas fa-video"></i> Entrar na Aula Online
-                                </button>
-                                <button class="btn-secondary">
-                                    <i class="fas fa-calendar-times"></i> Remarcar
-                                </button>
-                            </div>
-                        </div>
+                        <div class="card-content" id="proxima-aula" aria-live="polite"><p style="opacity:.7">Carregando…</p></div>
                     </div>
 
                     <!-- Minhas Aulas -->
                     <div class="dashboard-card my-classes" id="minhas-aulas">
                         <div class="card-header">
-                            <h2><i class="fas fa-calendar-check"></i> Minhas Aulas</h2>
-                            <button class="btn-small" onclick="abrirModalAgendarAula()">
-                                <i class="fas fa-plus"></i> Agendar
+                            <h2><i class="fas fa-calendar-check" aria-hidden="true"></i> Minhas Aulas</h2>
+                            <button type="button" class="btn-small" onclick="abrirModalAgendarAula()">
+                                <i class="fas fa-plus" aria-hidden="true"></i> Agendar
                             </button>
                         </div>
                         <div class="card-content">
-                            <div class="classes-list">
-                                <div class="class-item">
-                                    <div class="class-date">
-                                        <span class="day">25</span>
-                                        <span class="month">JAN</span>
-                                    </div>
-                                    <div class="class-details">
-                                        <h4>Violão - Acordes Avançados</h4>
-                                        <p>Sexta, 16:00 - Prof. Anthony</p>
-                                    </div>
-                                    <div class="class-status">
-                                        <span class="badge badge-agendado">Agendado</span>
-                                    </div>
-                                </div>
-                                <div class="class-item">
-                                    <div class="class-date">
-                                        <span class="day">28</span>
-                                        <span class="month">JAN</span>
-                                    </div>
-                                    <div class="class-details">
-                                        <h4>Violão - Técnicas de Fingerstyle</h4>
-                                        <p>Segunda, 15:00 - Prof. Anthony</p>
-                                    </div>
-                                    <div class="class-status">
-                                        <span class="badge badge-agendado">Agendado</span>
-                                    </div>
-                                </div>
-                            </div>
-                            <a href="#" class="view-all-link">Ver todas as aulas →</a>
+                            <div class="classes-list" aria-live="polite"><p style="opacity:.7">Carregando…</p></div>
+                            <button type="button" class="view-all-link painel-btn pequeno" id="ver-historico" aria-expanded="false">Ver histórico de aulas</button>
+                            <div class="classes-list" id="historico-aulas" hidden></div>
                         </div>
                     </div>
 
-                    <!-- Meu Progresso -->
+                    <!-- Minha Evolução -->
                     <div class="dashboard-card progress-card" id="progresso">
                         <div class="card-header">
-                            <h2><i class="fas fa-chart-line"></i> Meu Progresso</h2>
+                            <h2><i class="fas fa-chart-line" aria-hidden="true"></i> Minha Evolução</h2>
                         </div>
-                        <div class="card-content">
-                            <div class="progress-item">
-                                <div class="progress-header">
-                                    <span>Módulo 1: Fundamentos</span>
-                                    <span>100%</span>
-                                </div>
-                                <div class="progress-bar">
-                                    <div class="progress-fill" style="width: 100%"></div>
-                                </div>
-                            </div>
-                            <div class="progress-item">
-                                <div class="progress-header">
-                                    <span>Módulo 2: Acordes</span>
-                                    <span>75%</span>
-                                </div>
-                                <div class="progress-bar">
-                                    <div class="progress-fill" style="width: 75%"></div>
-                                </div>
-                            </div>
-                            <div class="progress-item">
-                                <div class="progress-header">
-                                    <span>Módulo 3: Ritmos</span>
-                                    <span>40%</span>
-                                </div>
-                                <div class="progress-bar">
-                                    <div class="progress-fill" style="width: 40%"></div>
-                                </div>
-                            </div>
-                            <div class="achievements">
-                                <h3>Conquistas Recentes</h3>
-                                <div class="achievement-badges">
-                                    <div class="badge-item" title="Primeira Música Completa">
-                                        <i class="fas fa-trophy"></i>
-                                    </div>
-                                    <div class="badge-item" title="7 Dias Consecutivos">
-                                        <i class="fas fa-fire"></i>
-                                    </div>
-                                    <div class="badge-item" title="10 Aulas Completas">
-                                        <i class="fas fa-star"></i>
-                                    </div>
-                                </div>
-                            </div>
+                        <div class="card-content" id="evolucao-aluno" aria-live="polite"><p style="opacity:.7">Carregando…</p></div>
+                    </div>
+
+                    <!-- Atividades recomendadas -->
+                    <div class="dashboard-card" id="atividades">
+                        <div class="card-header">
+                            <h2><i class="fas fa-tasks" aria-hidden="true"></i> Atividades Recomendadas</h2>
                         </div>
+                        <div class="card-content" id="atividades-aluno" aria-live="polite"><p style="opacity:.7">Carregando…</p></div>
                     </div>
 
                     <!-- Materiais de Estudo -->
-                    <div class="dashboard-card materials-card">
+                    <div class="dashboard-card materials-card" id="materiais">
                         <div class="card-header">
-                            <h2><i class="fas fa-book"></i> Materiais de Estudo</h2>
+                            <h2><i class="fas fa-book" aria-hidden="true"></i> Materiais de Estudo</h2>
                         </div>
-                        <div class="card-content">
-                            <div class="materials-list">
-                                <a href="#" class="material-item">
-                                    <i class="fas fa-file-pdf"></i>
-                                    <span>Apostila - Acordes Básicos.pdf</span>
-                                </a>
-                                <a href="#" class="material-item">
-                                    <i class="fas fa-video"></i>
-                                    <span>Vídeo - Técnica de Dedilhado</span>
-                                </a>
-                                <a href="#" class="material-item">
-                                    <i class="fas fa-music"></i>
-                                    <span>Partitura - Música do Mês</span>
-                                </a>
-                                <a href="#" class="material-item">
-                                    <i class="fas fa-headphones"></i>
-                                    <span>Áudio - Exercícios Rítmicos</span>
-                                </a>
-                            </div>
-                        </div>
+                        <div class="card-content"><div class="materials-list" id="materiais-aluno" aria-live="polite"><p style="opacity:.7">Carregando…</p></div></div>
                     </div>
 
-                    <!-- Plano Atual -->
-                    <div class="dashboard-card plan-card">
+                    <!-- Matrículas -->
+                    <div class="dashboard-card plan-card" id="matriculas">
                         <div class="card-header">
-                            <h2><i class="fas fa-crown"></i> Meu Plano</h2>
+                            <h2><i class="fas fa-id-card" aria-hidden="true"></i> Minhas Matrículas</h2>
                         </div>
-                        <div class="card-content">
-                            <div class="plan-info">
-                                <h3>Plano Premium</h3>
-                                <p>4 aulas por mês</p>
-                                <div class="plan-usage">
-                                    <span>Aulas utilizadas este mês:</span>
-                                    <div class="usage-bar">
-                                        <div class="usage-fill" style="width: 50%"></div>
-                                    </div>
-                                    <span class="usage-text">2 de 4 aulas</span>
-                                </div>
-                                <button class="btn-outline" onclick="window.location.href='pacotes.html'">
-                                    <i class="fas fa-arrow-up"></i> Upgrade do Plano
-                                </button>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Comunicados -->
-                    <div class="dashboard-card announcements-card">
-                        <div class="card-header">
-                            <h2><i class="fas fa-bullhorn"></i> Avisos e Eventos</h2>
-                        </div>
-                        <div class="card-content">
-                            <div class="announcement-item">
-                                <div class="announcement-icon">
-                                    <i class="fas fa-music"></i>
-                                </div>
-                                <div class="announcement-content">
-                                    <h4>Recital de Alunos - Fevereiro</h4>
-                                    <p>Participe do nosso recital mensal! Inscrições abertas.</p>
-                                    <small>Há 2 dias</small>
-                                </div>
-                            </div>
-                            <div class="announcement-item">
-                                <div class="announcement-icon">
-                                    <i class="fas fa-gift"></i>
-                                </div>
-                                <div class="announcement-content">
-                                    <h4>Promoção de Verão</h4>
-                                    <p>20% de desconto em pacotes anuais. Aproveite!</p>
-                                    <small>Há 5 dias</small>
-                                </div>
-                            </div>
-                        </div>
+                        <div class="card-content" id="matriculas-aluno" aria-live="polite"><p style="opacity:.7">Carregando…</p></div>
                     </div>
                 </div>
             </div>
@@ -412,6 +262,7 @@
 
     <script src="js/api.js"></script>
     <script src="js/ui.js"></script>
+    <script src="js/painel.js"></script>
     <script src="script.js"></script>
     <script src="js/dashboard-aluno.js"></script>
 </body>

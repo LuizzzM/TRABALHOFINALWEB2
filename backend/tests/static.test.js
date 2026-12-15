@@ -11,7 +11,9 @@ const publicDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..
 const app = createApp({
   repositories: createMemoryRepositories(),
   config: {
-    jwtSecret: 's', jwtExpiresIn: '1h', corsOrigin: '*',
+    jwtSecret: 's',
+    jwtExpiresIn: '1h',
+    corsOrigin: '*',
     uploadDir: path.join(os.tmpdir(), 'tommusic-static'),
     frontendDir: publicDir,
   },

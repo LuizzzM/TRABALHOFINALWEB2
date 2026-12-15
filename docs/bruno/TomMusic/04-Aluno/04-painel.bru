@@ -1,0 +1,20 @@
+meta {
+  name: Meu painel (evolucao, atividades, matriculas)
+  type: http
+  seq: 4
+}
+
+get {
+  url: {{baseUrl}}/api/dashboard/summary
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{alunoToken}}
+}
+
+assert {
+  res.status: eq 200
+}
+

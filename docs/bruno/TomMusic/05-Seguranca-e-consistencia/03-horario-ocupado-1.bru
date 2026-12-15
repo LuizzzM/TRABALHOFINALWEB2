@@ -1,0 +1,40 @@
+meta {
+  name: Preparar: agendar um horario
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{baseUrl}}/api/lessons
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{alunoToken}}
+}
+
+body:json {
+  {
+    "instrumentId": {{instrumentId}},
+    "teacherId": {{professorId}},
+    "date": "{{lessonDate}}",
+    "time": "15:00"
+  }
+}
+
+assert {
+  res.status: eq 201
+}
+
+script:pre-request {
+  const d = new Date();
+  d.setUTCDate(d.getUTCDate() + 7 + Math.floor(Math.random() * 60));
+  while ([0, 6].includes(d.getUTCDay())) d.setUTCDate(d.getUTCDate() + 1);
+  bru.setVar("lessonDate", d.toISOString().slice(0, 10));
+}
+
+script:post-response {
+  if (res.status === 201) bru.setEnvVar("lessonId", res.body.id);
+}
+

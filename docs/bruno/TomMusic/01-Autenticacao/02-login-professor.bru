@@ -1,0 +1,29 @@
+meta {
+  name: Login professor
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{baseUrl}}/api/auth/login
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "email": "{{professorEmail}}",
+    "password": "{{professorPassword}}"
+  }
+}
+
+assert {
+  res.status: eq 200
+  res.body.token: isString
+}
+
+script:post-response {
+  bru.setEnvVar("professorToken", res.body.token);
+  bru.setEnvVar("professorId", res.body.user.id);
+}
+

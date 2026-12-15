@@ -1,0 +1,20 @@
+meta {
+  name: Listar matriculas
+  type: http
+  seq: 6
+}
+
+get {
+  url: {{baseUrl}}/api/enrollments?page=1&limit=10
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{adminToken}}
+}
+
+assert {
+  res.status: eq 200
+}
+

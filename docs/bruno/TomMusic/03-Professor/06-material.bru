@@ -1,0 +1,29 @@
+meta {
+  name: Cadastrar material (link https)
+  type: http
+  seq: 6
+}
+
+post {
+  url: {{baseUrl}}/api/materials
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{professorToken}}
+}
+
+body:json {
+  {
+    "title": "Cifras para iniciantes",
+    "type": "PARTITURA",
+    "url": "https://exemplo.com/cifras",
+    "instrumentId": {{instrumentId}}
+  }
+}
+
+assert {
+  res.status: eq 201
+}
+
