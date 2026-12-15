@@ -5,7 +5,7 @@
 Trabalho final da disciplina **Desenvolvimento Web II** — Sistemas de Informação, IFNMG (Campus Salinas).
 Back-end em Node.js/Express com PostgreSQL e Prisma, documentado em Swagger, com front-end em HTML/CSS/JavaScript puro servido pelo mesmo domínio.
 
-**Equipe:** Filipe Santos, Helberth Renan, Lucas Luidy, Luiz Augusto e Míriam Souza.
+**Equipe:** Filipe Santos, Helberth Renan, Lucas Luidy, Luiz Augusto e Míriam Leal.
 - **Swagger (documentação interativa):** `/api/docs`
 - **Health check:** `/api/health` (liveness) e `/api/health/ready` (readiness, consulta o banco)
 - **Requisitos e evidências:** [docs/MATRIZ_REQUISITOS.md](docs/MATRIZ_REQUISITOS.md)
