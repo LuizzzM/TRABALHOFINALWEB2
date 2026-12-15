@@ -4,7 +4,7 @@ API REST de um sistema web para escola de música: cadastro e autenticação de 
 
 Trabalho final da disciplina **Desenvolvimento Web II** — IFNMG, Campus Salinas.
 
-**Equipe:** [Helberth Renan Lucas Luidy & Luiz Augusto]
+**Equipe:** [Filipe Santos, Helberth Renan, Lucas Luidy, Luiz Augusto & Míriam Leal]
 **Deploy:** [URL pública da API] · **Documentação (Swagger):** `[URL]/api/docs`
 
 ---
