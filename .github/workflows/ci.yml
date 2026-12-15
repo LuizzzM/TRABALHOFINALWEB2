@@ -23,8 +23,19 @@ jobs:
         with:
           node-version: 20
 
+      
+      - name: Debug backend files
+        run: |
+          echo "Diretorio atual:"
+          pwd
+          echo "Arquivos encontrados:"
+          ls -la
+          echo "Verificando package.json:"
+          cat package.json
+
       - name: Install dependencies
-        run: npm ci
+        run: npm ci --verbose
+
 
       - name: Generate Prisma Client
         run: npx prisma generate
